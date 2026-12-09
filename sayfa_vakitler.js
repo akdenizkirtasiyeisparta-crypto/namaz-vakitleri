@@ -1,0 +1,91 @@
+const HIZLI = [
+["Kıble", "kible", "#E3EEF9", "#1E5AA8", "kible"],
+["Zikirmatik", "zikir", "#E8F5EE", "#0F6E56", "zikir"],
+["İmsakiye", "takvim", "#FDF1E2", "#B86A12", "imsakiye"],
+["Dini Günler", "ay", "#F1ECFA", "#5B3FA8", "dini"],
+["Esmaül Hüsna", "esma", "#FBEFD3", "#8A6A2F", "esma"],
+["Sözler", "kitap", "#E8F2F2", "#2E5E6B", "sozler"],
+["Paylaş", "paylas", "#FCEBEB", "#A32D2D", ""],
+["Ayarlar", "ayar", "#EEEEEE", "#444444", "ayarlar"],
+];
+function kerahatAraliklari(d, s) {
+const g = zaman(d, s[1]), o = zaman(d, s[2]), a = zaman(d, s[4]);
+return [
+[g, new Date(+g + 45 * 6e4), "Güneş doğarken"],
+[new Date(o - 10 * 6e4), o, "Güneş tepedeyken"],
+[new Date(a - 45 * 6e4), a, "Güneş batarken"],
+];
+}
+function vakitlerMetni(d) {
+const v = vakitler(d).s;
+return `${DURUM.yer.ad} • ${uzunTarih(d)}\n` + AD.map((a, i) => `${a}: ${v[i]}`).join("\n") + "\n\nNamaz Vakitleri";
+}
+SAYFA.vakitler = {
+durum: "",
+ciz() {
+const simdi = new Date(), b = gunBasi(simdi), vd = vakitDurumu(simdi), s = vd.bugun.s;
+this.durum = anahtar(simdi) + "|" + vd.akt;
+const h = hicri(simdi);
+let x = `<header class="ust">
+<div class="r"><div style="display:flex;align-items:center;gap:10px;min-width:0"><span id="ustLogo" style="flex:none;display:flex">${logoSvg(vd.akt, logoDurumu(simdi).oran, 34)}</span><button class="yer" data-konum aria-label="Konumu değiştir">${ikon("konum", "#fff", 20)} <span>${esc(DURUM.yer.ad)}</span> ▾</button></div>
+<div class="tarih">${uzunTarih(simdi)}</div></div>
+<div class="tarih">${esc(h.metin)} • ${rumi(simdi)}</div>
+<div class="sayac"><div class="bas">Sıradaki vakit: <b id="siradaki"></b></div>
+<div class="sn tab" id="sn">--:--:--</div><div class="yazi" id="kalanYazi"></div></div>
+<div class="cipler tab">${s.map((t, i) => `<div class="cip ${i === vd.akt ? "akt" : ""}"><span>${AD[i]}</span><b>${t}</b></div>`).join("")}</div>
+<div class="kaynak">${esc(DURUM.kaynak)}</div>${CAMI_SILUET}</header>`;
+x += PWA.oneriKarti();
+const ker = kerahatAraliklari(simdi, s).find(([a, c]) => simdi >= a && simdi < c);
+if (ker) x += `<section class="kart uyari-kart"><b>Kerahat vakti</b> (${ker[2].toLocaleLowerCase("tr")}): ${ss(ker[0])}–${ss(ker[1])}. Bu sürede namaz kılınmaz.</section>`;
+const oz = enYakinOzelGun(simdi);
+if (oz) {
+const gun = gunFark(oz.tarih, b), ayni = yaklasanlar(oz.tarih, 0).filter(o => o.ad !== oz.ad).map(o => o.ad);
+x += `<section class="kart ozel" data-git="dini"><div style="min-width:0"><div class="kb" style="margin:0">${gun === 0 ? "Bugün" : gun === 1 ? "Yarın" : "Yaklaşan"}</div>
+<div class="ad">${esc(oz.ad)}</div><div class="kucukyazi">${esc([...ayni, kisaTarih(oz.tarih)].join(" • "))}</div></div>
+<div class="gunkutu"><b>${gun}</b>gün</div></section>`;
+}
+x += kart("", `<div class="hizli">${HIZLI.map(([a, ik, z, r, git]) =>
+`<button ${git ? `data-git="${git}"` : 'data-paylas'}><span class="ik" style="background:${z}">${ikon(ik, r)}</span>${a}</button>`).join("")}</div>`);
+const soz = sozSec(simdi, vd.akt);
+x += kart(`Vaktin sözü • ${TUR_ADI[soz.tur]}`, `<blockquote class="soz">“${esc(soz.metin)}”</blockquote>
+<div class="r"><span class="kucukyazi">— ${esc(soz.kaynak)}</span><button class="bag" data-sozpaylas>Paylaş ›</button></div>`);
+const yarin = gunEkle(b, 1), notlar = [`${kasimHizir(simdi)} • ${devre(simdi)}`];
+const hy = hicri(yarin); if (hy.gun === 1) notlar.push(`Yarın ${HICRI_AY[hy.ay]} ayı başlıyor`);
+const halkSonraki = yaklasanlar(yarin, 30).find(o => !o.dini);
+x += `<section class="kart yaprak-mini" data-git="takvim">
+<div class="yaprak-kucuk"><div class="ay">${AYLAR[simdi.getMonth()].toLocaleUpperCase("tr")}</div><div class="gun serif">${simdi.getDate()}</div><div class="hg">${GUNLER[simdi.getDay()].toLocaleUpperCase("tr")}</div></div>
+<div style="min-width:0"><div class="kb" style="margin:0">Takvim yaprağı</div>${notlar.map(esc).join("<br>")}
+${halkSonraki ? `<br><span style="color:var(--tur)">${halkSonraki.tarih.getDate()} ${AYLAR[halkSonraki.tarih.getMonth()]}: ${esc(halkSonraki.ad)}</span>` : ""}</div></section>`;
+const dogus = new Date(+zaman(simdi, s[1]) + 7 * 6e4), batis = new Date(zaman(simdi, s[4]) - 7 * 6e4), uz = batis - dogus;
+x += kart("Günün bilgileri", `<div class="izgara">${[
+["Güneş doğuşu", ss(dogus)], ["Güneş batışı", ss(batis)],
+["Kıble açısı", Math.round(kibleAcisi(DURUM.yer.lat, DURUM.yer.lng)) + "°"],
+["Gün uzunluğu", Math.floor(uz / 3600e3) + " sa " + Math.floor(uz / 6e4) % 60 + " dk"]]
+.map(([a, v]) => `<div class="kutu">${a}<b class="tab">${v}</b></div>`).join("")}</div>
+<div class="kucukyazi" style="color:var(--altK);margin-top:8px">Kerahat vakitleri (yaklaşık): ${kerahatAraliklari(simdi, s).map(([a, c]) => ss(a) + "–" + ss(c)).join(" • ")}</div>`);
+let t = `<tr><th>Gün</th>${AD_KISA.map(a => `<th>${a}</th>`).join("")}</tr>`;
+for (let i = 0; i < 7; i++) {
+const d = gunEkle(b, i), cuma = d.getDay() === 5;
+t += `<tr class="${i ? "" : "bugun"}"><td class="${cuma ? "cuma" : ""}">${GUN_KISA[d.getDay()]}</td>${vakitler(d).s.map(v => `<td>${v}</td>`).join("")}</tr>`;
+}
+x += kart("Bu hafta", `<table class="vtablo tab">${t}</table><div style="text-align:right;margin-top:8px"><button class="bag" data-git="imsakiye">Aylık imsakiye ›</button></div>`);
+return x;
+},
+sonra() {
+this.saniye();
+PWA.oneriBagla();
+const k = document.querySelector("[data-konum]"); if (k) k.onclick = () => konumPenceresi(true);
+const p = document.querySelector("[data-paylas]"); if (p) p.onclick = async () => bildir(await paylas(vakitlerMetni(new Date())));
+const sp = document.querySelector("[data-sozpaylas]");
+if (sp) sp.onclick = async () => { const s = sozSec(new Date(), vakitDurumu(new Date()).akt); bildir(await paylas(`“${s.metin}”\n— ${s.kaynak}`)); };
+},
+saniye() {
+const simdi = new Date(), vd = vakitDurumu(simdi);
+if (anahtar(simdi) + "|" + vd.akt !== this.durum) { YONLENDIR.yenile(); return; }
+const fark = Math.max(0, vd.hedef - simdi), sa = Math.floor(fark / 3600e3), dk = Math.floor(fark / 6e4) % 60, sn = Math.floor(fark / 1e3) % 60;
+$("siradaki").textContent = AD[vd.sir] + " " + ss(vd.hedef);
+$("sn").textContent = iki(sa) + ":" + iki(dk) + ":" + iki(sn);
+$("kalanYazi").textContent = `${KALAN[vd.sir]} ${sa ? sa + " saat " : ""}${dk} dakika kaldı`;
+if (sn === 0 || !this.logoKuruldu) { this.logoKuruldu = true; const l = logoDurumu(simdi); $("ustLogo").innerHTML = logoSvg(l.akt, l.oran, 34); PWA.faviconGuncelle(); }
+},
+};
