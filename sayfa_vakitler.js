@@ -2,7 +2,7 @@ const HIZLI = [
 ["Kur'an", "kuran", "#E4F1EC", "#11694F", "kuran"],
 ["Kıble", "kible", "#E3EEF9", "#1E5AA8", "kible"],
 ["Zikirmatik", "zikir", "#E8F5EE", "#0F6E56", "zikir"],
-["İmsakiye", "takvim", "#FDF1E2", "#B86A12", "imsakiye"],
+["Çetele", "cetele", "#FDF1E2", "#B86A12", "cetele"],
 ["Dini Günler", "ay", "#F1ECFA", "#5B3FA8", "dini"],
 ["Esmaül Hüsna", "esma", "#FBEFD3", "#8A6A2F", "esma"],
 ["Sözler", "kitap", "#E8F2F2", "#2E5E6B", "sozler"],

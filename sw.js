@@ -10,6 +10,7 @@ icon: "/icon-192.png",
 badge: "/icon-192.png",
 tag: String(v.etiket || "nv").slice(0, 40),
 renotify: true,
+timestamp: Number.isFinite(Number(v.zaman)) && Number(v.zaman) > 0 ? Number(v.zaman) : Date.now(),
 vibrate: [300, 120, 300],
 lang: "tr",
 }));

@@ -217,3 +217,18 @@ body.calar-acik .tost{bottom:calc(9.5rem + env(safe-area-inset-bottom))}
 .k-bas-ar{font-family:var(--kfont);font-size:1.2em}
 .k-bas-tr{font-size:.6em;color:#d3d9ea;direction:ltr}
 .k-besmele{justify-content:center;font-family:var(--kfont);font-size:calc(var(--kf) * .9);color:#11694F}
+.cetele-liste{display:grid;gap:6px}
+.cetele-satir{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1.5px solid #e4dccb;border-radius:14px;padding:.6rem .75rem;cursor:pointer;text-align:left;min-height:56px;transition:background .2s,border-color .2s}
+.cetele-satir.kilindi{background:#E8F5EE;border-color:#5DCAA5}
+.cetele-kutu{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid #c9c2b2;display:grid;place-items:center;font-weight:800;color:#fff;font-size:1.05rem}
+.kilindi .cetele-kutu{background:var(--yes);border-color:var(--yes)}
+.cetele-ad{flex:1;min-width:0}.cetele-ad b{display:block;font-size:1.05rem;color:var(--lac)}.cetele-ad small{font-size:.8rem;color:var(--sol)}
+.cetele-durum{flex:none;font-size:.8rem;color:var(--sol)}.kilindi .cetele-durum{color:var(--yes);font-weight:700}
+.cetele-ozet{display:flex;align-items:center;gap:10px;margin-top:.75rem}
+.cetele-bar{flex:1;height:10px;border-radius:5px;background:#EDE6D6;overflow:hidden}.cetele-bar i{display:block;height:100%;background:var(--yes);border-radius:5px;transition:width .3s}
+.cetele-tablo{width:100%;border-collapse:collapse;font-size:.8rem;table-layout:fixed}
+.cetele-tablo th{font-weight:400;color:var(--sol);font-size:.72rem;padding:.2rem 0;line-height:1.2}.cetele-tablo th span{color:var(--yazi);font-weight:700}
+.cetele-tablo td{text-align:center;padding:.3rem 0}.cetele-tablo td:first-child,.cetele-tablo th:first-child{text-align:left;width:3.6rem;color:var(--lac);font-weight:600}
+.nokta{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid #d8cfbb}.nokta.dolu{background:var(--yes);border-color:var(--yes)}
+.kaza-satir{padding:.35rem 0;border-bottom:1px solid #eee}.kaza-satir:last-child{border-bottom:0}
+.kaza-giris{width:5.2rem;text-align:center;margin:0;min-height:40px;padding:.4rem}

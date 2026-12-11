@@ -1,4 +1,5 @@
-const KIBLE = { yon: null, dinliyor: false, yok: false, izinYok: false, titredi: false, izinIstendi: false, zamanlayici: null, izleme: null };
+const KIBLE = { yon: null, dinliyor: false, yok: false, izinYok: false, izinVar: false, titredi: false, zamanlayici: null, izleme: null };
+const IZIN_GEREKLI = typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
 const PUSULA_M = 150;
 function kibleYonAl(e) {
 let h = null;
@@ -15,13 +16,14 @@ if ("ondeviceorientationabsolute" in window) window.addEventListener("deviceorie
 else window.addEventListener("deviceorientation", kibleYonAl);
 KIBLE.dinliyor = true;
 }
-async function kibleIzinIste() {
-if (KIBLE.izinIstendi) return;
-KIBLE.izinIstendi = true;
-if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-try { KIBLE.izinYok = (await DeviceOrientationEvent.requestPermission()) !== "granted"; } catch (e) { KIBLE.izinYok = true; }
-}
+function kibleIzinIste(sessiz) {
 kibleDinle();
+if (!IZIN_GEREKLI) return Promise.resolve(true);
+return DeviceOrientationEvent.requestPermission().then(s => {
+KIBLE.izinVar = s === "granted";
+if (KIBLE.izinVar) { KIBLE.izinYok = false; sakla("pusula_izin", true); } else if (!sessiz) KIBLE.izinYok = true;
+return KIBLE.izinVar;
+}).catch(() => { if (!sessiz) KIBLE.izinYok = true; return false; });
 }
 const kibleFark = k => KIBLE.yon == null ? null : mod(k - KIBLE.yon + 540, 360) - 180;
 function kibleGuncelle() {
@@ -34,7 +36,7 @@ const d = $("kibleDurum"), ok = $("durumOk");
 d.parentElement.classList.toggle("dogru", dogru);
 if (fark == null) {
 ok.innerHTML = ikon("kible", "currentColor", 22);
-d.textContent = KIBLE.yok ? `Kıble kuzeyden ${Math.round(k)}°` : "Pusula hazırlanıyor…";
+d.textContent = IZIN_GEREKLI && !KIBLE.izinVar ? "Pusula için izin gerekiyor" : KIBLE.yok ? `Kıble kuzeyden ${Math.round(k)}°` : "Pusula hazırlanıyor…";
 } else if (dogru) {
 ok.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 d.textContent = "Kıbleye dönüksünüz";
@@ -46,17 +48,17 @@ d.textContent = `${sag ? "Sağa" : "Sola"} dönün • ${Math.round(Math.abs(far
 $("telefonYon").textContent = KIBLE.yon == null ? "—" : Math.round(KIBLE.yon) + "°";
 if (dogru && !KIBLE.titredi && navigator.vibrate) { try { navigator.vibrate(60); } catch (e) { } }
 KIBLE.titredi = dogru;
-$("pusulaDug").classList.toggle("gizli", !(KIBLE.yok && !KIBLE.izinIstendi && typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"));
+$("pusulaDug").classList.toggle("gizli", !(IZIN_GEREKLI && KIBLE.yon == null && !KIBLE.izinVar));
 }
 function kibleSensorDenetle() {
 if (KIBLE.yon != null || YONLENDIR.aktif !== "kible") return;
 KIBLE.yok = true;
-const izinGerekli = typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
 const u = $("pusulaUyari");
+if (IZIN_GEREKLI && !KIBLE.izinVar && !KIBLE.izinYok) { u.classList.add("gizli"); kibleGuncelle(); return; }
 u.textContent = KIBLE.izinYok
-? "Pusula izni verilmedi. iPhone'da Ayarlar › Safari › Hareket ve Yönelim Erişimi'ni açıp sayfayı yenileyin."
-: izinGerekli && !KIBLE.izinIstendi
-? "Pusulanın çalışması için bir kez izin vermeniz gerekiyor: aşağıdaki düğmeye dokunun."
+? "Pusula izni verilmedi. Uygulamayı tamamen kapatıp yeniden açın, “Pusulayı başlat”a dokunun ve çıkan soruda “İzin Ver”i seçin."
+: IZIN_GEREKLI
+? "Pusuladan veri gelmiyor. Telefonu havada 8 çizer gibi çevirip birkaç saniye bekleyin."
 : "Bu cihazda pusula bulunamadı (bilgisayarlarda olmaz). Kıble açısını telefonunuzun pusula uygulamasıyla kullanabilirsiniz.";
 u.classList.remove("gizli");
 kibleGuncelle();
@@ -96,6 +98,7 @@ const y = DURUM.yer, k = kibleAcisi(y.lat, y.lng), M = PUSULA_M;
 return sayfaBasligi("Kıble", y.ad + (y.gps ? " • GPS konumu" : " • il merkezi"), false)
 + `<section class="kart pusula-kart">
 <div class="kdurum-hap"><span id="durumOk" class="durum-ok"></span><span id="kibleDurum">Pusula hazırlanıyor…</span></div>
+<div style="text-align:center"><button class="dug gizli" id="pusulaDug" style="margin-top:12px;font-size:1.1rem;padding:.85rem 1.4rem">🧭 Pusulayı başlat</button></div>
 <div class="pusula">
 <svg id="pusulaSvg" viewBox="0 0 300 312" role="img" aria-label="Kıble pusulası, kıble kuzeyden ${Math.round(k)} derece">
 <circle class="pusula-hale" cx="${M}" cy="${M + 12}" r="149" fill="none" stroke-width="5"/>
@@ -105,7 +108,6 @@ return sayfaBasligi("Kıble", y.ad + (y.gps ? " • GPS konumu" : " • il merke
 </svg>
 </div>
 <div class="kucukyazi" style="text-align:center;margin-top:6px">Üstteki ok telefonunuzun baktığı yön. Kâbe simgesi oka gelince kıbleye dönmüş olursunuz.</div>
-<div style="text-align:center"><button class="dug gizli" id="pusulaDug" style="margin-top:12px">🧭 Pusulayı başlat</button></div>
 <div class="uyari gizli" id="pusulaUyari"></div></section>`
 + `<section class="kart"><div class="kible-bilgi tab">
 <div><span>Kıble açısı</span><b>${Math.round(k)}°</b></div>
@@ -120,10 +122,11 @@ return sayfaBasligi("Kıble", y.ad + (y.gps ? " • GPS konumu" : " • il merke
 },
 sonra() {
 KIBLE.yok = false;
-$("pusulaDug").onclick = async () => { await kibleIzinIste(); $("pusulaUyari").classList.add("gizli"); KIBLE.yok = false; kibleGuncelle(); clearTimeout(KIBLE.zamanlayici); KIBLE.zamanlayici = setTimeout(kibleSensorDenetle, 2500); };
+$("pusulaDug").onclick = () => {
+kibleIzinIste(false).then(() => { $("pusulaUyari").classList.add("gizli"); KIBLE.yok = false; kibleGuncelle(); clearTimeout(KIBLE.zamanlayici); KIBLE.zamanlayici = setTimeout(kibleSensorDenetle, 2500); });
+};
 kibleDinle();
-if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function" && !KIBLE.izinIstendi)
-document.addEventListener("pointerdown", function ilk() { document.removeEventListener("pointerdown", ilk); if (YONLENDIR.aktif === "kible") kibleIzinIste(); }, { once: true });
+if (IZIN_GEREKLI && !KIBLE.izinVar && oku("pusula_izin")) kibleIzinIste(true).then(() => { if (YONLENDIR.aktif === "kible") kibleGuncelle(); });
 kibleGuncelle();
 clearTimeout(KIBLE.zamanlayici);
 KIBLE.zamanlayici = setTimeout(kibleSensorDenetle, 2000);
