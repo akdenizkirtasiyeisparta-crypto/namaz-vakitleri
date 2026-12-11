@@ -11,7 +11,7 @@ const k = oku("cetele") || {}, g = {};
 if (k.g && typeof k.g === "object") for (const [t, l] of Object.entries(k.g))
 if (/^\d{4}-\d{2}-\d{2}$/.test(t) && Array.isArray(l)) g[t] = CETELE_AD.map((_, i) => l[i] ? 1 : 0);
 const kaza = CETELE_AD.map((_, i) => Math.max(0, Math.min(99999, Math.round(Number(k.kaza && k.kaza[i]) || 0))));
-this.v = { g, kaza, vitir: k.vitir !== false };
+this.v = { g, kaza, vitir: k.vv === 2 ? k.vitir === true : false, vv: 2 };
 },
 kaydet() { sakla("cetele", this.v); },
 durum(d) { return this.v.g[anahtar(d)] || [0, 0, 0, 0, 0, 0]; },
@@ -86,7 +86,7 @@ document.querySelectorAll("[data-kg]").forEach(g => g.onchange = () => { kazaYaz
 $("ctVitir").onclick = () => { v.vitir = !v.vitir; this.kaydet(); YONLENDIR.yenile(); };
 $("ctSil").onclick = () => { this.onay = true; $("ctOnay").classList.remove("gizli"); };
 $("ctHayir").onclick = () => { this.onay = false; $("ctOnay").classList.add("gizli"); };
-$("ctEvet").onclick = () => { this.onay = false; this.v = { g: {}, kaza: [0, 0, 0, 0, 0, 0], vitir: v.vitir }; this.kaydet(); bildir("Çetele sıfırlandı."); YONLENDIR.yenile(); };
+$("ctEvet").onclick = () => { this.onay = false; this.v = { g: {}, kaza: [0, 0, 0, 0, 0, 0], vitir: v.vitir, vv: 2 }; this.kaydet(); bildir("Çetele sıfırlandı."); YONLENDIR.yenile(); };
 },
 cik() { this.gun = null; this.onay = false; },
 };
