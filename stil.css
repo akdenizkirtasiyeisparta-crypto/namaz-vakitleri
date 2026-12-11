@@ -343,3 +343,6 @@ body.okuyucu-acik .kitap{margin:2px auto;padding:.25rem .3rem .2rem;outline-offs
 .kisa .kk button{background:none;padding:0;font-size:min(.64rem,2.8vw);font-weight:600;line-height:1.15}
 .kisa .kk .ikr{margin:0 auto 3px}
 .kisa button:active{transform:scale(.95)}
+.gunun-ayeti.ga-caliyor .ga-ar{color:#0E5C46}
+.ga-onizle{margin:.6rem 0;text-align:center;min-height:80px}
+.ga-onizle img{width:100%;max-width:340px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:block;margin:0 auto}

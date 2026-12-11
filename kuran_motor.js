@@ -147,6 +147,7 @@ this.cal();
 } catch (e) { bildir("Kur'an sayfası indirilemedi. İnternet bağlantınızı kontrol edin."); }
 },
 tekCal(x, sayfa) { this.sira = [x]; this.i = 0; this.sayfa = sayfa; this.tek = true; this.hataSay = 0; this.cal(); },
+listeCal(l, sayfa) { this.dongu = null; this.sira = l; this.i = 0; this.sayfa = sayfa; this.tek = true; this.hataSay = 0; this.tekrarSay = 1; this.cal(); },
 cal() {
 const x = this.simdiki; if (!x) return;
 this.surum++;
@@ -154,7 +155,7 @@ this.ses.src = x.url; this.ses.playbackRate = KAYAR.hiz; this.ses.preservesPitch
 const p = this.ses.play();
 if (p && p.catch) p.catch(e => { if (e && e.name === "AbortError") return; this.caliyor = false; this.guncelle(); });
 this.caliyor = true;
-KAYAR.son = { sayfa: this.sayfa, s: x.s, a: x.a }; kayarSakla();
+if (!x.ga) { KAYAR.son = { sayfa: this.sayfa, s: x.s, a: x.a }; kayarSakla(); }
 const sonraki = this.sira[this.i + 1];
 if (sonraki) { this.on.preload = "auto"; this.on.src = sonraki.url; }
 else if (this.sayfa < 604) kuranSayfaGetir(this.sayfa + 1, "quran-uthmani").catch(() => { });
@@ -199,7 +200,7 @@ await this.baslat(yeni, yon > 0 ? ay[0].no : ay[ay.length - 1].no);
 },
 async bitti() {
 this.hataSay = 0;
-if (this.tek) { this.tek = false; this.durdur(); return; }
+if (this.tek) { if (this.i + 1 < this.sira.length) { this.i++; this.cal(); return; } this.tek = false; this.durdur(); return; }
 const x = this.simdiki, hedef = this.tekrarHedef;
 if (x && hedef !== 1 && (!this.sira[this.i + 1] || this.sira[this.i + 1].no !== x.no)) {
 if (hedef === 0 || this.tekrarSay < hedef) {
@@ -265,6 +266,9 @@ $("kcOynat").innerHTML = this.caliyor ? KIKON.dur : KIKON.oynat;
 $("kcOynat").setAttribute("aria-label", this.caliyor ? "Duraklat" : "Oynat");
 $("kcHiz").textContent = String(KAYAR.hiz).replace(".", ",") + "×";
 }
+const gaCal = !!(x && x.ga);
+document.querySelectorAll("[data-gaoku]").forEach(b => { b.textContent = gaCal ? "■ Durdur" : "▶ Oku"; });
+document.querySelectorAll(".gunun-ayeti").forEach(e => e.classList.toggle("ga-caliyor", gaCal));
 document.querySelectorAll(".okunan").forEach(e => e.classList.remove("okunan"));
 if (typeof kitapVurgu === "function") kitapVurgu(x && !x.besmele ? x.no : null);
 if ((!x || x.besmele) && typeof kitapOk === "function") kitapOk(null);
