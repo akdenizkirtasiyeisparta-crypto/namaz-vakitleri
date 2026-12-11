@@ -19,9 +19,12 @@ button{font:inherit;color:inherit}
 .yer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tarih{font-size:.8rem;color:#d3d9ea;text-align:right}
 .ust>.tarih{text-align:left;margin-top:.1rem}
-.sayac{text-align:center;margin-top:.6rem}
+.sayac{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,18px);margin-top:.6rem}
+.sayac-metin{text-align:left;min-width:0}
+.buyuk-logo{flex:none;width:clamp(78px,24vw,104px);aspect-ratio:1;display:block}
+.buyuk-logo svg{width:100%;height:100%;display:block}
 .sayac .bas{font-size:.9rem}.sayac .bas b{color:var(--alt)}
-.sayac .sn{font-size:clamp(2.4rem,12vw,3.4rem);font-weight:700;line-height:1.1}
+.sayac .sn{font-size:clamp(2.1rem,10.5vw,3.2rem);font-weight:700;line-height:1.1}
 .sayac .yazi{font-size:.82rem;color:#d3d9ea}
 .cipler{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:.75rem}
 .cip{text-align:center;border-radius:10px;padding:.35rem 0;background:rgba(255,255,255,.1)}

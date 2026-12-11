@@ -86,6 +86,20 @@ ${acik ? `
 <div style="margin-top:14px"><button class="dug ikinci" id="bldDeneme">Deneme bildirimi gönder</button></div>
 <div class="kucukyazi" style="margin-top:8px">Bildirim sesi telefonun kendi bildirim sesidir; ezan sesi telefona kurulan uygulamada olacak. Vakit girdikten sonra en geç 1 dakika içinde gelir.</div>` : ""}`);
 },
+oneriKarti() {
+if (!DURUM.yer || this.durum() !== "kapali" || oku("bld_oneri_kapat")) return "";
+const l = logoDurumu();
+return `<section class="kart ekle-kart"><div style="flex:none">${logoSvg(l.akt, l.oran, 52)}</div><div style="min-width:0;flex:1">
+<b>Ezan vakitlerinde haber verelim mi?</b>
+<div class="kucukyazi" style="color:#2b2b2b">Vakit girince ve isterseniz vakitten önce telefonunuza bildirim gelir. Telefon kilitliyken de çalışır.</div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="dug" data-bld-ac>Bildirimleri aç</button><button class="dug ikinci" data-bld-sonra>Daha sonra</button></div></div></section>`;
+},
+oneriBagla() {
+const a = document.querySelector("[data-bld-ac]");
+if (a) a.onclick = async () => { a.disabled = true; zilHazirla(); try { await this.ac(); } catch (e) { bildir(e.message || "Bir sorun oluştu"); } YONLENDIR.yenile(); };
+const s = document.querySelector("[data-bld-sonra]");
+if (s) s.onclick = () => { sakla("bld_oneri_kapat", true); YONLENDIR.yenile(); };
+},
 bagla() {
 const calis = async (is, dugme) => {
 if (dugme) dugme.disabled = true;
@@ -105,3 +119,43 @@ bildir(j && j.deneme === "ok" ? "Deneme bildirimi gönderildi" : j && j.deneme =
 }, dn);
 },
 };
+let ZIL = null;
+function zilHazirla() {
+try {
+if (!ZIL) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ZIL = new AC(); }
+if (ZIL && ZIL.state === "suspended") ZIL.resume();
+} catch (e) { ZIL = null; }
+}
+document.addEventListener("pointerdown", zilHazirla, { passive: true });
+document.addEventListener("keydown", zilHazirla);
+function zilCal() {
+if (!ZIL || ZIL.state !== "running") return false;
+const t0 = ZIL.currentTime + .05;
+[[880, 0], [1175, .45], [1568, .9]].forEach(([f, gec]) => {
+for (const [kat, guc] of [[1, .32], [2.01, .08]]) {
+const o = ZIL.createOscillator(), g = ZIL.createGain();
+o.type = "sine"; o.frequency.value = f * kat;
+g.gain.setValueAtTime(0, t0 + gec);
+g.gain.linearRampToValueAtTime(guc, t0 + gec + .02);
+g.gain.exponentialRampToValueAtTime(.0001, t0 + gec + 1.6);
+o.connect(g).connect(ZIL.destination);
+o.start(t0 + gec); o.stop(t0 + gec + 1.7);
+}
+});
+return true;
+}
+const VAKIT_IZLE = { son: null };
+setInterval(() => {
+if (!DURUM.yer) return;
+const simdi = new Date(), vd = vakitDurumu(simdi);
+const anahtarV = anahtar(simdi) + "|" + vd.akt;
+if (VAKIT_IZLE.son === null) { VAKIT_IZLE.son = anahtarV; return; }
+if (anahtarV === VAKIT_IZLE.son) return;
+VAKIT_IZLE.son = anahtarV;
+const giris = zaman(simdi, vd.bugun.s[vd.akt]);
+if (simdi - giris > 90e3 || simdi < giris) return;
+if (!BILDIRIM.ayar().vakitler[vd.akt] || document.visibilityState !== "visible") return;
+zilCal();
+try { if (navigator.vibrate) navigator.vibrate([300, 120, 300]); } catch (e) { }
+bildir(`${AD[vd.akt]} vakti girdi • ${vd.bugun.s[vd.akt]}`);
+}, 1000);

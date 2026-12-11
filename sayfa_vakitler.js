@@ -27,14 +27,15 @@ const simdi = new Date(), b = gunBasi(simdi), vd = vakitDurumu(simdi), s = vd.bu
 this.durum = anahtar(simdi) + "|" + vd.akt;
 const h = hicri(simdi);
 let x = `<header class="ust">
-<div class="r"><div style="display:flex;align-items:center;gap:10px;min-width:0"><span id="ustLogo" style="flex:none;display:flex">${logoSvg(vd.akt, logoDurumu(simdi).oran, 34)}</span><button class="yer" data-konum aria-label="Konumu değiştir">${ikon("konum", "#fff", 20)} <span>${esc(DURUM.yer.ad)}</span> ▾</button></div>
+<div class="r"><button class="yer" data-konum aria-label="Konumu değiştir">${ikon("konum", "#fff", 20)} <span>${esc(DURUM.yer.ad)}</span> ▾</button>
 <div class="tarih">${uzunTarih(simdi)}</div></div>
 <div class="tarih">${esc(h.metin)} • ${rumi(simdi)}</div>
-<div class="sayac"><div class="bas">Sıradaki vakit: <b id="siradaki"></b></div>
-<div class="sn tab" id="sn">--:--:--</div><div class="yazi" id="kalanYazi"></div></div>
+<div class="sayac"><span class="buyuk-logo" id="ustLogo" role="img" aria-label="Vakit halkası: ${AD[vd.akt]} vakti">${logoSvg(vd.akt, logoDurumu(simdi).oran, 100, true, false, true)}</span>
+<div class="sayac-metin"><div class="bas">Sıradaki vakit: <b id="siradaki"></b></div>
+<div class="sn tab" id="sn">--:--:--</div><div class="yazi" id="kalanYazi"></div></div></div>
 <div class="cipler tab">${s.map((t, i) => `<div class="cip ${i === vd.akt ? "akt" : ""}"><span>${AD[i]}</span><b>${t}</b></div>`).join("")}</div>
 <div class="kaynak">${esc(DURUM.kaynak)}</div>${CAMI_SILUET}</header>`;
-x += PWA.oneriKarti();
+x += BILDIRIM.oneriKarti() || PWA.oneriKarti();
 const ker = kerahatAraliklari(simdi, s).find(([a, c]) => simdi >= a && simdi < c);
 if (ker) x += `<section class="kart uyari-kart"><b>Kerahat vakti</b> (${ker[2].toLocaleLowerCase("tr")}): ${ss(ker[0])}–${ss(ker[1])}. Bu sürede namaz kılınmaz.</section>`;
 const oz = enYakinOzelGun(simdi);
@@ -74,6 +75,7 @@ return x;
 sonra() {
 this.saniye();
 PWA.oneriBagla();
+BILDIRIM.oneriBagla();
 const k = document.querySelector("[data-konum]"); if (k) k.onclick = () => konumPenceresi(true);
 const p = document.querySelector("[data-paylas]"); if (p) p.onclick = async () => bildir(await paylas(vakitlerMetni(new Date())));
 const sp = document.querySelector("[data-sozpaylas]");
@@ -85,7 +87,7 @@ if (anahtar(simdi) + "|" + vd.akt !== this.durum) { YONLENDIR.yenile(); return; 
 const fark = Math.max(0, vd.hedef - simdi), sa = Math.floor(fark / 3600e3), dk = Math.floor(fark / 6e4) % 60, sn = Math.floor(fark / 1e3) % 60;
 $("siradaki").textContent = AD[vd.sir] + " " + ss(vd.hedef);
 $("sn").textContent = iki(sa) + ":" + iki(dk) + ":" + iki(sn);
-$("kalanYazi").textContent = `${KALAN[vd.sir]} ${sa ? sa + " saat " : ""}${dk} dakika kaldı`;
-if (sn === 0 || !this.logoKuruldu) { this.logoKuruldu = true; const l = logoDurumu(simdi); $("ustLogo").innerHTML = logoSvg(l.akt, l.oran, 34); PWA.faviconGuncelle(); }
+$("kalanYazi").textContent = sa || dk ? `${KALAN[vd.sir]} ${sa ? sa + " saat " : ""}${dk} dakika kaldı` : `${KALAN[vd.sir]} 1 dakikadan az kaldı`;
+if (sn === 0 || !this.logoKuruldu) { this.logoKuruldu = true; const l = logoDurumu(simdi); $("ustLogo").innerHTML = logoSvg(l.akt, l.oran, 100, true, false, true); PWA.faviconGuncelle(); }
 },
 };

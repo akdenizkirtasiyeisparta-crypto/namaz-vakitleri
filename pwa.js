@@ -5,11 +5,13 @@ destekli: location.protocol === "https:" || location.hostname === "localhost",
 ios: /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
 anaEkranda() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; },
 };
-function logoSvg(akt, oran, boy, yuvarlak = true) {
+function logoSvg(akt, oran, boy, yuvarlak = true, zemin = true, canli = false) {
+const nabiz = canli && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)
+? '<animate attributeName="opacity" values="1;.4;1" dur="2.4s" repeatCount="indefinite"/>' : "";
 const C = 2 * Math.PI * 31, PAR = C / 6, DOLU = 28.5;
-const parca = akt == null ? "" : `<circle cx="50" cy="50" r="31" fill="none" stroke="#E8C46A" stroke-width="7" stroke-dasharray="${(DOLU * Math.max(.08, Math.min(1, oran))).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${-88 + akt * 60} 50 50)"/>`;
+const parca = akt == null ? "" : `<circle cx="50" cy="50" r="31" fill="none" stroke="#E8C46A" stroke-width="7" stroke-dasharray="${(DOLU * Math.max(.08, Math.min(1, oran))).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${-88 + akt * 60} 50 50)">${nabiz}</circle>`;
 return `<svg xmlns="http://www.w3.org/2000/svg" width="${boy}" height="${boy}" viewBox="0 0 100 100" aria-hidden="true">`
-+ `<rect width="100" height="100" ${yuvarlak ? 'rx="22"' : ""} fill="#152447"/>`
++ (zemin ? `<rect width="100" height="100" ${yuvarlak ? 'rx="22"' : ""} fill="#152447"/>` : "")
 + `<circle cx="50" cy="50" r="31" fill="none" stroke="#E8C46A" stroke-opacity=".35" stroke-width="7" stroke-dasharray="${DOLU} ${(PAR - DOLU).toFixed(2)}" transform="rotate(-88 50 50)"/>`
 + parca
 + `<path d="M36 62V55a14 11 0 0 1 28 0v7z" fill="#E8C46A"/><rect x="49.2" y="36" width="1.6" height="9" fill="#E8C46A"/><rect x="33" y="62" width="34" height="3.5" rx="1.5" fill="#E8C46A"/></svg>`;
