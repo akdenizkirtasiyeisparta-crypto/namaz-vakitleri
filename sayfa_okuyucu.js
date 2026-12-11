@@ -30,7 +30,7 @@ ${kitap ? '<span class="kucukyazi" style="align-self:center">Sayfayı kaydırara
 </section>
 <div class="sayfa-gec">
 <button class="dug ikinci" id="okOnceki" ${this.sayfa <= 1 ? "disabled" : ""}>‹ Önceki</button>
-<span class="tab">${this.sayfa} / 604</span>
+<button class="hatim-isaret${HATIM.okundu(this.sayfa) ? " on" : ""}" id="okOkudum" aria-pressed="${HATIM.okundu(this.sayfa)}" title="Hatim takibine işle"><span class="tab">${this.sayfa} / 604</span><small id="okOkudumYazi">${HATIM.okundu(this.sayfa) ? "✓ okundu" : "okudum ✓"}</small></button>
 <button class="dug ikinci" id="okSonraki" ${this.sayfa >= 604 ? "disabled" : ""}>Sonraki ›</button>
 </div>`;
 },
@@ -143,7 +143,9 @@ kuranPencere(`<div class="r"><h2>${esc(sureAdi(ay.s))} • ${ay.a}. ayet</h2><bu
 <button class="dug" id="apDinle">▶ Buradan dinle</button>
 <button class="dug ikinci" id="apMealDinle">🔊 Meali dinle</button>
 <button class="dug ikinci" id="apPaylas">Paylaş</button>
-</div>`);
+</div>
+<button class="dug ikinci genis" id="apTekrar" style="margin-top:8px">${KCALAR.dongu === ay.no ? "⏹ Tekrarı bitir" : "🔁 Bu ayeti sürekli tekrarla (ezber)"}</button>`);
+$("apTekrar").onclick = () => { kuranPencereKapat(); if (KCALAR.dongu === ay.no) KCALAR.donguBitir(); else { this.oto = true; KCALAR.ayetDongu(n, ay.no); bildir("Ayet durmadan tekrarlanacak. Bitirmek için ayete dokunun ya da ileri geçin."); } };
 $("apDinle").onclick = () => { kuranPencereKapat(); this.oto = true; KCALAR.baslat(n, ay.no); };
 $("apMealDinle").onclick = () => { kuranPencereKapat(); KCALAR.tekCal({ ...ay, tur: "tr", url: sesAdresi(KURAN_SESLI_MEAL[0], KURAN_SESLI_MEAL[2], ay.no) }, n); };
 let mealMetni = "";
@@ -169,6 +171,7 @@ kuranPencere(`<div class="r"><h2>Okuma ayarları</h2><button class="kapat" data-
 <select class="giris" id="ayMeal">${KURAN_MEAL.map(([k, a]) => `<option value="${k}"${KAYAR.meal === k ? " selected" : ""}>${esc(a)}</option>`).join("")}</select></div>
 <div class="ayar-blok"><div class="kb">Görünüm</div>${sec("gorunum", [["mushaf", "Mushaf (meal dokununca)"], ["ayet", "Ayet ayet meal'li"]], KAYAR.gorunum)}</div>
 <div class="ayar-blok"><div class="kb">Türkçe okunuş</div>${sec("okunus", [["true", "Göster"], ["false", "Gösterme"]], KAYAR.okunus)}</div>
+<div class="ayar-blok"><div class="kb">Ezber: her ayeti kaç kez okusun</div>${sec("tekrar", KURAN_TEKRAR, KAYAR.tekrar)}</div>
 <div class="ayar-blok"><div class="kb">Okuma hızı</div>${sec("hiz", KURAN_HIZLAR.map(h => [h, String(h).replace(".", ",") + "×"]), KAYAR.hiz)}</div>
 <div class="ayar-blok"><div class="kb">Yazı boyutu</div><div class="r"><button class="secim" data-ayar="boy" data-deger="-2">A−</button><span class="tab" id="ayBoy">${KAYAR.boy}</span><button class="secim" data-ayar="boy" data-deger="2">A+</button></div></div>
 <button class="dug genis" data-kapat style="margin-top:.8rem">Tamam</button>`);
@@ -183,6 +186,7 @@ if (ad === "okuma") { KAYAR.okuma = d; kayarSakla(); KCALAR.yenidenKur(); }
 else if (ad === "gorunum") { this.gorunumAyarla(d); }
 else if (ad === "okunus") { KAYAR.okunus = d === "true"; kayarSakla(); if (KAYAR.gorunum === "ayet") this.yukle(); }
 else if (ad === "hiz") { KCALAR.hizAyarla(Number(d)); }
+else if (ad === "tekrar") { KAYAR.tekrar = Number(d); kayarSakla(); KCALAR.tekrarSay = 1; KCALAR.guncelle(); }
 });
 },
 boyAyarla(fark) {
@@ -196,7 +200,18 @@ this.kaydir = true; YONLENDIR.yenile();
 },
 sonra() {
 kuranFontYukle();
-const git = d => { const y = Math.min(604, Math.max(1, this.sayfa + d)); if (y === this.sayfa) return; this.sayfa = y; this.oto = false; this.kaydir = true; YONLENDIR.yenile(); };
+document.body.classList.add("okuyucu-acik");
+const acilis = Date.now(), sayfa0 = this.sayfa;
+const git = d => {
+const y = Math.min(604, Math.max(1, this.sayfa + d)); if (y === this.sayfa) return;
+if (d > 0 && this.sayfa === sayfa0 && Date.now() - acilis >= 30000) HATIM.sayfaOkundu(this.sayfa, "oto");
+this.sayfa = y; this.oto = false; this.kaydir = true; YONLENDIR.yenile();
+};
+$("okOkudum").onclick = () => {
+const on = HATIM.degistir(this.sayfa), b = $("okOkudum");
+b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+$("okOkudumYazi").textContent = on ? "✓ okundu" : "okudum ✓";
+};
 $("okOnceki").onclick = () => git(-1);
 $("okSonraki").onclick = () => git(1);
 $("okAyar").onclick = () => this.ayarPencere();
@@ -221,7 +236,7 @@ m.onkeydown = e => { const a = e.target.closest(".ayet"); if (a && (e.key === "E
 if (!this.hedef && KCALAR.simdiki && KCALAR.sayfa === this.sayfa) this.hedef = KCALAR.simdiki.no;
 this.yukle();
 },
-cik() { this.istek++; kuranPencereKapat(); },
+cik() { this.istek++; kuranPencereKapat(); document.body.classList.remove("okuyucu-acik"); },
 };
 function kuranPencere(icerik) {
 let p = $("kuranPencere");

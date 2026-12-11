@@ -3,6 +3,10 @@ const HIZLI = [
 ["Zikirmatik", "zikir", "#E8F5EE", "#0F6E56", "zikir"],
 ["İmsakiye", "takvim", "#FDF1E2", "#B86A12", "imsakiye"],
 ["Dini Günler", "ay", "#F1ECFA", "#5B3FA8", "dini"],
+["Dualar", "dua", "#FFF4E0", "#A0621A", "dualar"],
+["Camiler", "cami", "#E6F0EC", "#1D6B4F", "camiler"],
+["Hatim", "hatim", "#EAF4E4", "#3F7A2A", "hatim"],
+["Ramazan", "hilal", "#EDEBFA", "#3D3A8C", "ramazan"],
 ["Esmaül Hüsna", "esma", "#FBEFD3", "#8A6A2F", "esma"],
 ["Sözler", "kitap", "#E8F2F2", "#2E5E6B", "sozler"],
 ["Paylaş", "paylas", "#FCEBEB", "#A32D2D", ""],
@@ -40,6 +44,8 @@ const son = typeof KAYAR !== "undefined" && KAYAR.son;
 x += `<button class="kuran-serit" data-git="kuran"><span class="ks-ik" aria-hidden="true">${ikon("kuran", "#E8C46A", 26)}</span>
 <span class="ks-yazi"><b>Kur'an-ı Kerim</b><small>${son && son.sayfa ? `Kaldığın yer: ${esc(sureAdi(son.s))} ${son.a}. ayet` : "Oku • Dinle • Meal • Kitap sayfası"}</small></span>
 <span class="ks-ok" aria-hidden="true">›</span></button>`;
+x += ramazanKarti(simdi);
+x += GUNUN_AYETI.kart(simdi);
 x += BILDIRIM.oneriKarti() || PWA.oneriKarti();
 const ker = kerahatAraliklari(simdi, s).find(([a, c]) => simdi >= a && simdi < c);
 if (ker) x += `<section class="kart uyari-kart"><b>Kerahat vakti</b> (${ker[2].toLocaleLowerCase("tr")}): ${ss(ker[0])}–${ss(ker[1])}. Bu sürede namaz kılınmaz.</section>`;
@@ -87,6 +93,7 @@ return `<div class="cetele-hizli">${esle.map((ci, i) => ci < 0 ? "<span></span>"
 },
 sonra() {
 this.saniye();
+GUNUN_AYETI.doldur(new Date());
 document.querySelectorAll("[data-chiz]").forEach(b => b.onclick = () => {
 const c = SAYFA.cetele, k = anahtar(new Date()), i = +b.dataset.chiz, l = (c.v.g[k] || [0, 0, 0, 0, 0, 0]).slice();
 l[i] = l[i] ? 0 : 1; c.v.g[k] = l; c.kaydet();
@@ -106,6 +113,7 @@ const simdi = new Date(), vd = vakitDurumu(simdi);
 if (anahtar(simdi) + "|" + vd.akt !== this.durum) { YONLENDIR.yenile(); return; }
 const fark = Math.max(0, vd.hedef - simdi), sa = Math.floor(fark / 3600e3), dk = Math.floor(fark / 6e4) % 60, sn = Math.floor(fark / 1e3) % 60;
 $("siradaki").textContent = AD[vd.sir] + " " + ss(vd.hedef);
+ramazanSaniye(simdi);
 $("sn").textContent = iki(sa) + ":" + iki(dk) + ":" + iki(sn);
 $("kalanYazi").textContent = sa || dk ? `${KALAN[vd.sir]} ${sa ? sa + " saat " : ""}${dk} dakika kaldı` : `${KALAN[vd.sir]} 1 dakikadan az kaldı`;
 if (sn === 0 || !this.logoKuruldu) { this.logoKuruldu = true; const l = logoDurumu(simdi); $("ustLogo").innerHTML = logoSvg(l.akt, l.oran, 100, true, false, true); PWA.faviconGuncelle(); }

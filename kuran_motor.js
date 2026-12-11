@@ -1,7 +1,7 @@
 const KURAN_API = "https://api.alquran.cloud/v1/page/";
 const KURAN_SES = "https://cdn.islamic.network/quran/audio/";
 const BESMELE_BAS = "بِسْمِ";
-const KAYAR_VARSAYILAN = { hafiz: "ar.alafasy", okuma: "ar", meal: "tr.diyanet", gorunum: "mushaf", okunus: false, boy: 28, hiz: 1, son: null };
+const KAYAR_VARSAYILAN = { hafiz: "ar.alafasy", okuma: "ar", meal: "tr.diyanet", gorunum: "mushaf", okunus: false, boy: 28, hiz: 1, tekrar: 1, son: null };
 const KAYAR = Object.assign({}, KAYAR_VARSAYILAN, oku("kuran") || {});
 if (!KURAN_HAFIZ.some(h => h[0] === KAYAR.hafiz)) KAYAR.hafiz = KAYAR_VARSAYILAN.hafiz;
 if (!KURAN_MEAL.some(m => m[0] === KAYAR.meal)) KAYAR.meal = KAYAR_VARSAYILAN.meal;
@@ -9,6 +9,8 @@ if (!KURAN_OKUMA.some(m => m[0] === KAYAR.okuma)) KAYAR.okuma = "ar";
 if (!KURAN_HIZLAR.includes(KAYAR.hiz)) KAYAR.hiz = 1;
 if (!["mushaf", "ayet"].includes(KAYAR.gorunum)) KAYAR.gorunum = "mushaf";
 KAYAR.boy = Math.min(44, Math.max(20, Number(KAYAR.boy) || 28));
+const KURAN_TEKRAR = [[1, "1 kez"], [3, "3 kez"], [5, "5 kez"], [10, "10 kez"], [0, "Sürekli"]];
+if (!KURAN_TEKRAR.some(t => t[0] === KAYAR.tekrar)) KAYAR.tekrar = 1;
 const kayarSakla = () => sakla("kuran", KAYAR);
 const kAnahtar = (s, a) => s * 1000 + a;
 function sayfaBul(s, a) {
@@ -82,6 +84,8 @@ return is;
 const KCALAR = {
 ses: new Audio(), on: new Audio(),
 sira: [], i: -1, sayfa: 0, caliyor: false, tek: false, surum: 0, kilit: null, hataSay: 0,
+tekrarSay: 1, dongu: null,
+get tekrarHedef() { return this.dongu ? 0 : (KAYAR.tekrar || 0); },
 get simdiki() { return this.sira[this.i] || null; },
 async qcHazirla(sayfa) {
 const h = hafizBilgi(KAYAR.hafiz);
@@ -98,11 +102,12 @@ if (KAYAR.okuma !== "ar") l.push({ ...ay, tur: "tr", url: sesAdresi(med, mbr, ay
 const k = l.findIndex(x => x.no === bas);
 return [l, k < 0 ? 0 : k];
 },
-async baslat(sayfa, ayetNo) {
+async baslat(sayfa, ayetNo, dongu) {
+this.dongu = dongu || null;
 try {
 const [ay] = await Promise.all([kuranSayfaGetir(sayfa, "quran-uthmani"), this.qcHazirla(sayfa)]);
 const [l, k] = this.siraKur(ay, ayetNo == null ? ay[0].no : ayetNo);
-this.sira = l; this.i = k; this.sayfa = sayfa; this.hataSay = 0; this.tek = false;
+this.sira = l; this.i = k; this.sayfa = sayfa; this.hataSay = 0; this.tek = false; this.tekrarSay = 1;
 this.cal();
 } catch (e) { bildir("Kur'an sayfası indirilemedi. İnternet bağlantınızı kontrol edin."); }
 },
@@ -146,6 +151,7 @@ this.caliyor = true; this.kilitAl(); this.guncelle(); this.okDongu();
 degistir() { this.caliyor ? this.duraklat() : this.devam(); },
 async atla(yon) {
 const x = this.simdiki; if (!x) return;
+this.tekrarSay = 1; this.dongu = null;
 let j = this.i;
 do { j += yon; } while (this.sira[j] && this.sira[j].no === x.no);
 if (yon < 0) { const no = this.sira[j] ? this.sira[j].no : null; while (this.sira[j - 1] && this.sira[j - 1].no === no) j--; }
@@ -159,12 +165,23 @@ await this.baslat(yeni, yon > 0 ? ay[0].no : ay[ay.length - 1].no);
 async bitti() {
 this.hataSay = 0;
 if (this.tek) { this.tek = false; this.durdur(); return; }
+const x = this.simdiki, hedef = this.tekrarHedef;
+if (x && hedef !== 1 && (!this.sira[this.i + 1] || this.sira[this.i + 1].no !== x.no)) {
+if (hedef === 0 || this.tekrarSay < hedef) {
+let j = this.i; while (this.sira[j - 1] && this.sira[j - 1].no === x.no) j--;
+this.tekrarSay++; this.i = j; this.cal(); return;
+}
+this.tekrarSay = 1;
+}
 if (this.i + 1 < this.sira.length) { this.i++; this.cal(); return; }
+if (typeof HATIM !== "undefined") HATIM.sayfaOkundu(this.sayfa, "ses");
 if (this.sayfa >= 604) { this.durdur(); bildir("Hatim tamamlandı. Allah kabul etsin."); return; }
 await this.baslat(this.sayfa + 1, null);
 },
+ayetDongu(sayfa, no) { this.baslat(sayfa, no, no); },
+donguBitir() { this.dongu = null; this.tekrarSay = 1; this.guncelle(); },
 durdur() {
-this.surum++; this.tek = false;
+this.surum++; this.tek = false; this.dongu = null; this.tekrarSay = 1;
 this.ses.pause(); this.ses.removeAttribute("src"); this.ses.load();
 this.sira = []; this.i = -1; this.caliyor = false; this.kilitBirak(); this.guncelle();
 },
@@ -206,7 +223,9 @@ if (!c) return;
 c.classList.toggle("gizli", !x);
 if (x) {
 $("kcBaslik").textContent = `${sureAdi(x.s)} • ${x.a}. ayet`;
-$("kcAlt").textContent = (x.tur === "tr" ? "Türkçe meal" : hafizBilgi(KAYAR.hafiz)[1]) + ` • Sayfa ${this.sayfa}`;
+const h = this.tek ? 1 : this.tekrarHedef;
+$("kcAlt").textContent = (x.tur === "tr" ? "Türkçe meal" : hafizBilgi(KAYAR.hafiz)[1]) + ` • Sayfa ${this.sayfa}`
++ (h === 1 ? "" : ` • 🔁 ${this.tekrarSay}${h ? "/" + h : ""}`);
 $("kcOynat").innerHTML = this.caliyor ? KIKON.dur : KIKON.oynat;
 $("kcOynat").setAttribute("aria-label", this.caliyor ? "Duraklat" : "Oynat");
 $("kcHiz").textContent = String(KAYAR.hiz).replace(".", ",") + "×";

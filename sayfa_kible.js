@@ -109,6 +109,11 @@ return sayfaBasligi("Kıble", y.ad + (y.gps ? " • GPS konumu" : " • il merke
 </div>
 <div class="kucukyazi" style="text-align:center;margin-top:6px">Üstteki ok telefonunuzun baktığı yön. Kâbe simgesi oka gelince kıbleye dönmüş olursunuz.</div>
 <div class="uyari gizli" id="pusulaUyari"></div></section>`
++ `<section class="kart"><div class="r"><div><div class="kb" style="margin:0">Haritada kıble</div>
+<div class="kucukyazi">Kırmızı çizgi bulunduğunuz yerden Kâbe'ye gider. Çizgiyi yakındaki bir yol ya da binayla karşılaştırarak yönü bulabilirsiniz.</div></div>
+<button class="dug ${KIBLE.harita ? "ikinci" : ""}" id="kibleHaritaDug" style="flex:none">${KIBLE.harita ? "Gizle" : "🗺 Göster"}</button></div>
+<div class="harita-kutu${KIBLE.harita ? "" : " gizli"}" id="kibleHarita" aria-label="Kıble haritası"></div>
+${KIBLE.harita ? `<div class="r" style="margin-top:8px;gap:8px"><button class="secim" id="khYakin">📍 Konumum</button><button class="secim" id="khKabe">🕋 Kâbe'ye kadar</button></div>` : ""}</section>`
 + `<section class="kart"><div class="kible-bilgi tab">
 <div><span>Kıble açısı</span><b>${Math.round(k)}°</b></div>
 <div><span>Telefon yönü</span><b id="telefonYon">—</b></div>
@@ -122,6 +127,11 @@ return sayfaBasligi("Kıble", y.ad + (y.gps ? " • GPS konumu" : " • il merke
 },
 sonra() {
 KIBLE.yok = false;
+$("kibleHaritaDug").onclick = () => { KIBLE.harita = !KIBLE.harita; YONLENDIR.yenile(); };
+if (KIBLE.harita) kibleHaritaCiz($("kibleHarita")).then(h => {
+$("khYakin").onclick = () => h.setView([DURUM.yer.lat, DURUM.yer.lng], 17);
+$("khKabe").onclick = () => h.fitBounds([[DURUM.yer.lat, DURUM.yer.lng], KABE], { padding: [30, 30] });
+}).catch(e => { const k = $("kibleHarita"); if (k) k.innerHTML = `<div class="uyari">${esc(e.message || "Harita yüklenemedi.")}</div>`; });
 $("pusulaDug").onclick = () => {
 kibleIzinIste(false).then(() => { $("pusulaUyari").classList.add("gizli"); KIBLE.yok = false; kibleGuncelle(); clearTimeout(KIBLE.zamanlayici); KIBLE.zamanlayici = setTimeout(kibleSensorDenetle, 2500); });
 };

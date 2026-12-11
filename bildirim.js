@@ -2,7 +2,7 @@ const BILDIRIM = {
 ayar() {
 const a = oku("bildirim") || {};
 const v = Array.isArray(a.vakitler) && a.vakitler.length === 6 ? a.vakitler.map(Boolean) : [true, false, true, true, true, true];
-return { acik: a.acik === true, vakitler: v, once: [0, 5, 10, 15, 20, 30, 45, 60].includes(a.once) ? a.once : 0, kandil: a.kandil !== false, geri: a.geri !== false };
+return { acik: a.acik === true, vakitler: v, once: [0, 5, 10, 15, 20, 30, 45, 60].includes(a.once) ? a.once : 0, kandil: a.kandil !== false, geri: a.geri !== false, cuma: a.cuma !== false, sahur: a.sahur !== false };
 },
 durum() {
 if (!PWA.destekli) return "dosya";
@@ -21,7 +21,7 @@ async sunucuyaYaz(abonelik, deneme) {
 const a = this.ayar(), y = DURUM.yer;
 const r = await fetch("/api/abone", {
 method: "POST", headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ abonelik: abonelik.toJSON(), yer: { lat: y.lat, lng: y.lng, il: y.il }, tz: -new Date().getTimezoneOffset(), ayar: { vakitler: a.vakitler, once: a.once, kandil: a.kandil, geri: a.geri }, deneme: !!deneme }),
+body: JSON.stringify({ abonelik: abonelik.toJSON(), yer: { lat: y.lat, lng: y.lng, il: y.il }, tz: -new Date().getTimezoneOffset(), ayar: { vakitler: a.vakitler, once: a.once, kandil: a.kandil, geri: a.geri, cuma: a.cuma, sahur: a.sahur }, deneme: !!deneme }),
 });
 const j = await r.json().catch(() => ({}));
 if (!r.ok) throw new Error(j.hata || "Sunucuya ulaşılamadı");
@@ -85,7 +85,10 @@ ${acik ? `
 ${a.geri ? "" : `<div class="kb" style="margin:14px 0 6px">Vakitten önce tek hatırlatma</div>
 <div class="cipsec">${[0, 5, 10, 15, 30, 45].map(n => `<button class="secim ${a.once === n ? "on" : ""}" data-bo="${n}">${n ? n + " dk" : "Hatırlatma yok"}</button>`).join("")}</div>`}
 <div class="kb" style="margin:14px 0 6px">Dini günler</div>
-<div class="cipsec"><button class="secim ${a.kandil ? "on" : ""}" id="bldKandil" aria-pressed="${a.kandil}">Kandil ve bayram sabahı haber ver</button></div>
+<div class="cipsec"><button class="secim ${a.kandil ? "on" : ""}" id="bldKandil" aria-pressed="${a.kandil}">Kandil ve bayram sabahı haber ver</button>
+<button class="secim ${a.cuma ? "on" : ""}" id="bldCuma" aria-pressed="${a.cuma}">🕌 Cuma hatırlatması + Kehf</button>
+<button class="secim ${a.sahur ? "on" : ""}" id="bldSahur" aria-pressed="${a.sahur}">🌙 Ramazan'da sahur (imsaktan 45 dk önce)</button></div>
+<div class="kucukyazi" style="margin-top:6px">Cuma: Perşembe akşamı 20:00'de “yarın Cuma”, Cuma sabahı 09:30'da Kehf Suresi hatırlatması (dokununca sure açılır).</div>
 <div style="margin-top:14px"><button class="dug ikinci" id="bldDeneme">Deneme bildirimi gönder</button></div>
 <div class="kucukyazi" style="margin-top:8px">Bildirim sesi telefonun kendi bildirim sesidir; ezan sesi telefona kurulan uygulamada olacak. Vakit girdikten sonra en geç 1 dakika içinde gelir.</div>` : ""}`);
 },
@@ -115,6 +118,8 @@ const degis = f => calis(async () => { const a = this.ayar(); f(a); sakla("bildi
 document.querySelectorAll("[data-bv]").forEach(b => b.onclick = () => degis(a => { a.vakitler[+b.dataset.bv] = !a.vakitler[+b.dataset.bv]; }));
 document.querySelectorAll("[data-bo]").forEach(b => b.onclick = () => degis(a => { a.once = +b.dataset.bo; }));
 const kn = $("bldKandil"); if (kn) kn.onclick = () => degis(a => { a.kandil = !a.kandil; });
+const cu = $("bldCuma"); if (cu) cu.onclick = () => degis(a => { a.cuma = !a.cuma; });
+const sh = $("bldSahur"); if (sh) sh.onclick = () => degis(a => { a.sahur = !a.sahur; });
 const gr = $("bldGeri"); if (gr) gr.onclick = () => degis(a => { a.geri = !a.geri; });
 const dn = $("bldDeneme");
 if (dn) dn.onclick = () => calis(async () => {

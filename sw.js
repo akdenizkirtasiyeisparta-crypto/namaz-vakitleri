@@ -15,14 +15,20 @@ renotify: true,
 timestamp: Number.isFinite(Number(v.zaman)) && Number(v.zaman) > 0 ? Number(v.zaman) : Date.now(),
 vibrate: [300, 120, 300],
 lang: "tr",
+data: { url: typeof v.url === "string" && /^\/[#\w\-/?=&]*$/.test(v.url) ? v.url : "/" },
 });
 })());
 });
 self.addEventListener("notificationclick", e => {
 e.notification.close();
 e.waitUntil((async () => {
+const hedef = (e.notification.data && e.notification.data.url) || "/";
 const pencereler = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-for (const p of pencereler) if ("focus" in p) return p.focus();
-return self.clients.openWindow("/");
+for (const p of pencereler) if ("focus" in p) {
+await p.focus();
+if (hedef !== "/" && "navigate" in p) { try { await p.navigate(hedef); } catch (x) { } }
+return;
+}
+return self.clients.openWindow(hedef);
 })());
 });
