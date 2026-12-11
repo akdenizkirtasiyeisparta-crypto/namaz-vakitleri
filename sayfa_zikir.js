@@ -3,6 +3,42 @@ const HEDEFLER = [33, 99, 100, 1000, 0];
 const ZIKIR_OKUNUS = ["Sübhanallah", "Elhamdülillah", "Allahu ekber", "Lâ ilahe illallah", "Estağfirullah", "Allahümme salli alâ seyyidina Muhammed", ""];
 const ZIKIR_AR = ["سُبْحَانَ اللّٰهِ", "اَلْحَمْدُ لِلّٰهِ", "اَللّٰهُ أَكْبَرُ", "لَا إِلٰهَ إِلَّا اللّٰهُ", "أَسْتَغْفِرُ اللّٰهَ", "اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ", ""];
 const ZIKIR_SESLER = [["kapali", "Sessiz"], ["tik", "Tık sesi"], ["soyle", "Sesli okusun"]];
+const ZIKIR_KELIME = [["037_159_001", "037_159_002"], ["001_002_001", "001_002_002"], ["112_002_001", "040_010_007"],
+["047_019_003", "047_019_004", "047_019_005", "047_019_006"], ["012_098_003", "073_020_067"], null, null];
+const ZINSAN = {
+hazir: {}, yukleniyor: {}, kaynak: null,
+ctx() { ZSES.ctx = ZSES.ctx || new (window.AudioContext || window.webkitAudioContext)(); return ZSES.ctx; },
+var(i) { return !!ZIKIR_KELIME[i]; },
+hazirla(i) {
+if (!ZIKIR_KELIME[i] || this.hazir[i] || this.yukleniyor[i]) return this.yukleniyor[i] || Promise.resolve(this.hazir[i]);
+const c = this.ctx();
+this.yukleniyor[i] = Promise.all(ZIKIR_KELIME[i].map(f => fetch(`https://audio.qurancdn.com/wbw/${f}.mp3`)
+.then(r => { if (!r.ok) throw new Error("ses"); return r.arrayBuffer(); }).then(b => c.decodeAudioData(b))))
+.then(parcalar => {
+const sr = c.sampleRate, ara = Math.round(sr * 0.05), kes = parcalar.map(ab => {
+const d = ab.getChannelData(0); let mx = 0; for (let k = 0; k < d.length; k++) if (Math.abs(d[k]) > mx) mx = Math.abs(d[k]);
+const e = mx * 0.03, pay = Math.round(ab.sampleRate * 0.03); let a = 0, z = d.length - 1;
+while (a < z && Math.abs(d[a]) < e) a++; while (z > a && Math.abs(d[z]) < e) z--;
+return [ab, Math.max(0, a - pay), Math.min(d.length, z + pay)];
+});
+const boy = kes.reduce((t, [, a, z]) => t + (z - a), 0) + ara * (kes.length - 1);
+const out = c.createBuffer(1, boy, sr), o = out.getChannelData(0); let p = 0;
+kes.forEach(([ab, a, z], j) => { o.set(ab.getChannelData(0).subarray(a, z), p); p += z - a + (j < kes.length - 1 ? ara : 0); });
+this.hazir[i] = out; delete this.yukleniyor[i]; return out;
+}).catch(e => { delete this.yukleniyor[i]; throw e; });
+return this.yukleniyor[i];
+},
+cal(i) {
+const b = this.hazir[i]; if (!b) { this.hazirla(i).catch(() => { }); return false; }
+try {
+const c = this.ctx(); if (c.state === "suspended") c.resume();
+if (this.kaynak) { try { this.kaynak.stop(); } catch (e) { } }
+const s = c.createBufferSource(), g = c.createGain(); g.gain.value = 1.4;
+s.buffer = b; s.connect(g); g.connect(c.destination); s.start(); this.kaynak = s;
+return true;
+} catch (e) { return false; }
+},
+};
 const ZKAYIT = {
 kayitci: null, parca: [], ses: {}, zaman: null,
 al(i) { const v = oku("zikir_ses_" + i); return typeof v === "string" && v.startsWith("data:audio/") ? v : null; },
@@ -93,7 +129,7 @@ return sayfaBasligi("Zikirmatik", "Saymak için büyük daireye dokunun", true)
 <div class="cipsec" style="margin-top:8px"><button class="secim ${v.titresim ? "on" : ""}" id="zikirTitresim" aria-pressed="${v.titresim}">📳 Titreşim ${v.titresim ? "açık" : "kapalı"}</button></div>
 ${v.ses === "soyle" ? `<div class="zkayit">
 <b>${esc(ZIKIRLER[v.zikir])} — ${ZKAYIT.al(v.zikir) ? "kendi kaydınız çalıyor" : "henüz kayıt yok"}</b>
-<div class="kucukyazi">${ZKAYIT.al(v.zikir) ? "Her dokunuşta bu kayıt çalar." : "Telefonun yapay sesi yerine zikri kendi sesinizle (ya da bir hocanın sesiyle) bir kez kaydedin; her dokunuşta o çalsın. Kayıt yokken telefonun Arapça sesi okur."}</div>
+<div class="kucukyazi">${ZKAYIT.al(v.zikir) ? "Her dokunuşta sizin kaydınız çalar." : ZINSAN.var(v.zikir) ? "Her dokunuşta zikir, Kur'an hafızının gerçek sesinden okunur (Kur'an'daki kelime kayıtlarından). İsterseniz kendi sesinizi de kaydedebilirsiniz." : "Bu zikrin hazır sesi yok; kendi sesinizle bir kez kaydedin, her dokunuşta o çalsın. Kayıt yokken tık sesi çalar."}</div>
 <div class="cipsec" style="margin-top:8px"><button class="dug" id="zkKaydet">🎙 ${ZKAYIT.al(v.zikir) ? "Yeniden kaydet" : "Kendi sesimle kaydet"}</button>
 ${ZKAYIT.al(v.zikir) ? '<button class="dug ikinci" id="zkDinle">▶ Dinle</button><button class="dug ikinci" id="zkSil">Sil</button>' : ""}</div></div>` : ""}
 <div class="kucukyazi" style="margin-top:8px">${navigator.vibrate ? "Sessiz + titreşim: namazda ya da kalabalıkta sesi kapatıp yalnızca titreşimle sayabilirsiniz." : "Bu telefon titreşimi desteklemiyor (iPhone tarayıcıları titreşim vermez); sessiz kullanımda yalnızca sayı ilerler."}</div>`);
@@ -111,11 +147,13 @@ if (v.ses === "tik") ZSES.tik(tamam);
 else if (v.ses === "soyle") {
 if (tamam) { ZSES.tik(true); return; }
 if (ZKAYIT.cal(v.zikir)) return;
-ZSES.soyle(ZIKIR_OKUNUS[v.zikir] || String(v.sayi), ZIKIR_AR[v.zikir]);
+if (ZINSAN.cal(v.zikir)) return;
+ZSES.tik(false);
 }
 },
 sonra() {
 const v = this.v;
+if (v.ses === "soyle" && !ZKAYIT.al(v.zikir)) ZINSAN.hazirla(v.zikir).catch(() => { });
 $("zikirSay").onclick = () => {
 v.sayi++; v.toplam++;
 if (v.hedef && v.sayi >= v.hedef) { v.tur++; v.sayi = 0; this.titret([80, 60, 80]); this.ses(true); bildir(`${v.hedef} tamamlandı • ${v.tur}. tur`); }
