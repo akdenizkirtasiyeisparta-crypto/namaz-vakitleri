@@ -49,7 +49,7 @@ ay.kelimeler.forEach(w => {
 if (ay.a === 1) {
 const L = ay.kelimeler[0].satir;
 if (ay.s === 1 || ay.s === 9) ozel[L - 1] = ["bas", ay.s];
-else { ozel[L - 1] = ["besmele"]; ozel[L - 2] = ["bas", ay.s]; }
+else { ozel[L - 1] = ["besmele", ay.s]; ozel[L - 2] = ["bas", ay.s]; }
 }
 });
 const toplam = n <= 2 ? 8 : 15, aile = `font-family:QCF_P${n}`;
@@ -59,7 +59,7 @@ if (satirlar[L]) x += `<div class="k-satir" style="${aile}">${satirlar[L].join("
 else if (ozel[L] && ozel[L][0] === "bas") {
 const s = ozel[L][1];
 x += `<div class="k-satir k-bas" data-sure-bas="${s}"><div class="k-bas-ic"><span class="k-bas-ar" lang="ar">${esc(KURAN_SURE_AR[s - 1])}</span><span class="k-bas-tr">${s}. ${esc(sureAdi(s))}</span></div></div>`;
-} else if (ozel[L]) x += `<div class="k-satir k-besmele" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
+} else if (ozel[L]) x += `<div class="k-satir k-besmele" data-besmele="${ozel[L][1]}" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
 else x += `<div class="k-satir"></div>`;
 }
 const [s0, a0] = KURAN_SAYFA[n - 1];

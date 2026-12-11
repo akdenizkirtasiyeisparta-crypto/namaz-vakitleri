@@ -74,7 +74,7 @@ $("okTekrar").onclick = () => this.yukle();
 sureBasi(s) {
 const [ayet, tip] = KURAN_SURE_BILGI[s - 1];
 return `<div class="sure-bas" data-sure-bas="${s}"><div class="sure-ar" lang="ar">${esc(KURAN_SURE_AR[s - 1])}</div><div class="sure-tr">${s}. ${esc(sureAdi(s))} Suresi • ${ayet} ayet • ${tip}</div></div>`
-+ (s !== 1 && s !== 9 ? `<div class="besmele" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>` : "");
++ (s !== 1 && s !== 9 ? `<div class="besmele" data-besmele="${s}" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>` : "");
 },
 ayetSonu(ay) {
 return (KURAN_SECDE.has(kAnahtar(ay.s, ay.a)) ? '<span class="secde" title="Secde ayeti">۩</span>' : "")
