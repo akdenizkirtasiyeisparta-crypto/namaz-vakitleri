@@ -258,7 +258,7 @@ body.calar-acik .tost{bottom:calc(11rem + env(safe-area-inset-bottom))}
 .zkayit{margin-top:10px;background:var(--kk);border-radius:12px;padding:.7rem}
 .zkayit b{display:block;color:var(--lac);font-size:.95rem}
 body.okuyucu-acik .mushaf.kitap-kap{margin:.4rem .2rem 0;padding:.15rem;border-radius:8px}
-body.okuyucu-acik .kitap{margin:2px;padding:.25rem .3rem .2rem;outline-offset:2px}
+body.okuyucu-acik .kitap{margin:2px auto;padding:.25rem .3rem .2rem;outline-offset:2px}
 @media (orientation:landscape) and (min-width:600px){body.okuyucu-acik .kap{max-width:min(100vw,980px)}}
 .hatim-isaret{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:1.5px dashed #C9A24A;border-radius:10px;padding:.25rem .7rem;cursor:pointer;font:inherit;color:var(--lac)}
 .hatim-isaret small{font-size:.72rem;color:#8A6A2F}
@@ -318,3 +318,4 @@ body.okuyucu-acik .kitap{margin:2px;padding:.25rem .3rem .2rem;outline-offset:2p
 .meal-gorunum .meal{font-size:.93rem;line-height:1.42}
 .meal-gorunum .ayet-ust{min-height:0}
 .meal-gorunum .ayet-dinle{width:30px;height:30px;font-size:.8rem}
+.mk.simdi{text-decoration:underline;text-decoration-color:#D7261E;text-decoration-thickness:max(3px,.12em);text-underline-offset:.32em;text-decoration-skip-ink:none}

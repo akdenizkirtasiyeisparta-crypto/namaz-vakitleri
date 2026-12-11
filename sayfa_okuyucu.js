@@ -85,7 +85,7 @@ let x = "", acik = false;
 ar.forEach((ay, i) => {
 if (ay.a === 1) { if (acik) x += "</p>"; x += this.sureBasi(ay.s); x += '<p class="mushaf-metin" lang="ar" dir="rtl">'; acik = true; }
 if (!acik) { x += '<p class="mushaf-metin" lang="ar" dir="rtl">'; acik = true; }
-x += `<span class="ayet" data-ayet="${ay.no}" data-i="${i}" role="button" tabindex="0">${esc(besmeleAyir(ay))} ${this.ayetSonu(ay)}</span> `;
+x += `<span class="ayet" data-ayet="${ay.no}" data-i="${i}" role="button" tabindex="0">${kelimeSar(besmeleAyir(ay))} ${this.ayetSonu(ay)}</span> `;
 });
 return x + (acik ? "</p>" : "");
 },
@@ -97,7 +97,7 @@ return (ay.a === 1 ? this.sureBasi(ay.s) : "")
 + `<div class="ayetblok" data-ayet="${ay.no}" data-i="${i}">
 <div class="r ayet-ust"><span class="kb" style="margin:0">${esc(sureAdi(ay.s))} ${ay.a}</span>
 <button class="ayet-dinle" data-dinle="${ay.no}" aria-label="${esc(sureAdi(ay.s))} ${ay.a}. ayetten dinle">▶</button></div>
-<p class="arapca" lang="ar" dir="rtl">${esc(besmeleAyir(ay))} ${this.ayetSonu(ay)}</p>
+<p class="arapca" lang="ar" dir="rtl">${kelimeSar(besmeleAyir(ay))} ${this.ayetSonu(ay)}</p>
 ${o ? `<p class="okunus">${esc(o)}</p>` : ""}
 ${m ? `<p class="meal">${esc(m)}</p>` : ""}
 </div>`;
@@ -171,6 +171,7 @@ kuranPencere(`<div class="r"><h2>Okuma ayarları</h2><button class="kapat" data-
 <select class="giris" id="ayMeal">${KURAN_MEAL.map(([k, a]) => `<option value="${k}"${KAYAR.meal === k ? " selected" : ""}>${esc(a)}</option>`).join("")}</select>
 <div class="kucukyazi" style="margin-top:4px">Sesli Türkçe meal Diyanet Vakfı mealidir. Başka bir meal seçerseniz yazı ile okunan farklı olur.</div></div>
 <div class="ayar-blok"><div class="kb">Görünüm</div>${sec("gorunum", [["mushaf", "Mushaf (meal dokununca)"], ["ayet", "Ayet ayet meal'li"]], KAYAR.gorunum)}</div>
+<div class="ayar-blok"><div class="kb">Kitap sayfası</div>${sec("sigdir", [["true", "Ekrana sığdır (kaydırmadan)"], ["false", "Ekran genişliğinde"]], KAYAR.sigdir !== false)}</div>
 <div class="ayar-blok"><div class="kb">Türkçe okunuş</div>${sec("okunus", [["true", "Göster"], ["false", "Gösterme"]], KAYAR.okunus)}</div>
 <div class="ayar-blok"><div class="kb">Ezber: her ayeti kaç kez okusun</div>${sec("tekrar", KURAN_TEKRAR, KAYAR.tekrar)}</div>
 <div class="ayar-blok"><div class="kb">Okuma hızı</div>${sec("hiz", KURAN_HIZLAR.map(h => [h, String(h).replace(".", ",") + "×"]), KAYAR.hiz)}</div>
@@ -187,11 +188,12 @@ if (ad === "okuma") { KAYAR.okuma = d; kayarSakla(); KCALAR.yenidenKur(); }
 else if (ad === "gorunum") { this.gorunumAyarla(d); }
 else if (ad === "okunus") { KAYAR.okunus = d === "true"; kayarSakla(); if (KAYAR.gorunum === "ayet") this.yukle(); }
 else if (ad === "hiz") { KCALAR.hizAyarla(Number(d)); }
+else if (ad === "sigdir") { KAYAR.sigdir = d === "true"; kayarSakla(); if (typeof kitapSigdir === "function") kitapSigdir(); }
 else if (ad === "tekrar") { KAYAR.tekrar = Number(d); kayarSakla(); KCALAR.tekrarSay = 1; KCALAR.guncelle(); }
 });
 },
 boyAyarla(fark) {
-KAYAR.boy = Math.min(44, Math.max(20, KAYAR.boy + fark)); kayarSakla();
+KAYAR.boy = Math.min(44, Math.max(18, KAYAR.boy + fark)); kayarSakla();
 const m = $("mushaf"); if (m) m.style.setProperty("--kboy", KAYAR.boy + "px");
 },
 gorunumAyarla(g) {

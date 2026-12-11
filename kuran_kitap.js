@@ -73,6 +73,7 @@ return `<div class="kitap${n <= 2 ? " kitap-ilk" : ""}">
 }
 function kitapSigdir() {
 const el = $("kitapSatirlar"); if (!el) return;
+const kitap = el.closest(".kitap"); if (kitap) kitap.style.maxWidth = "";
 el.style.setProperty("--kf", "100px");
 const W = el.clientWidth; if (!W) return;
 let enGenis = 0;
@@ -81,8 +82,19 @@ let t = 0; s.querySelectorAll(".kk").forEach(k => { t += k.getBoundingClientRect
 if (t > enGenis) enGenis = t;
 });
 if (!enGenis) return;
-const f = Math.max(12, Math.min(64, 100 * W * 0.97 / enGenis));
+let f = Math.max(12, Math.min(64, 100 * W * 0.97 / enGenis));
 el.style.setProperty("--kf", f.toFixed(2) + "px");
+if (kitap && KAYAR.sigdir !== false) {
+const satir = el.querySelectorAll(".k-satir").length || 15;
+const ek = kitap.getBoundingClientRect().height - el.getBoundingClientRect().height;
+const H = window.innerHeight - 165 - ek - 12;
+const fH = H / (satir * 1.72);
+if (fH >= 14 && fH < f * 0.97) {
+const kw = kitap.getBoundingClientRect().width;
+kitap.style.maxWidth = Math.floor(kw - W + W * fH / f) + "px";
+f = fH; el.style.setProperty("--kf", f.toFixed(2) + "px");
+}
+}
 let k = f;
 for (let d = 0; d < 3; d++) {
 let oran = 1;
@@ -130,5 +142,5 @@ ok.style.transform = `translate(${(r.left - kr.left + 1).toFixed(1)}px, ${alt.to
 ok.classList.remove("gizli");
 }
 const KITAP_GOZ = typeof ResizeObserver !== "undefined" ? new ResizeObserver(g => { const w = Math.round(g[0].contentRect.width); if (w === KITAP_GOZ.w) return; KITAP_GOZ.w = w; clearTimeout(kitapSigdir.z); kitapSigdir.z = setTimeout(kitapSigdir, 60); }) : null;
-function kitapIzle() { const el = $("kitapSatirlar"); if (KITAP_GOZ && el) { KITAP_GOZ.disconnect(); KITAP_GOZ.observe(el); } }
+function kitapIzle() { const el = $("mushaf"); if (KITAP_GOZ && el) { KITAP_GOZ.disconnect(); KITAP_GOZ.observe(el); } }
 window.addEventListener("resize", () => { clearTimeout(kitapSigdir.z); kitapSigdir.z = setTimeout(kitapSigdir, 150); });

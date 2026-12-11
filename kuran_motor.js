@@ -1,7 +1,7 @@
 const KURAN_API = "https://api.alquran.cloud/v1/page/";
 const KURAN_SES = "https://cdn.islamic.network/quran/audio/";
 const BESMELE_BAS = "بِسْمِ";
-const KAYAR_VARSAYILAN = { hafiz: "ar.alafasy", okuma: "ar", meal: "tr.vakfi", gorunum: "mushaf", okunus: false, boy: 28, hiz: 1, tekrar: 1, son: null };
+const KAYAR_VARSAYILAN = { hafiz: "ar.alafasy", okuma: "ar", meal: "tr.vakfi", gorunum: "mushaf", okunus: false, boy: 24, hiz: 1, tekrar: 1, sigdir: true, son: null };
 const KAYAR = Object.assign({}, KAYAR_VARSAYILAN, oku("kuran") || {});
 if (!KURAN_HAFIZ.some(h => h[0] === KAYAR.hafiz)) KAYAR.hafiz = KAYAR_VARSAYILAN.hafiz;
 if (!KURAN_MEAL.some(m => m[0] === KAYAR.meal)) KAYAR.meal = KAYAR_VARSAYILAN.meal;
@@ -9,7 +9,8 @@ if (!KAYAR.mealV2) { if (KAYAR.meal === "tr.diyanet") KAYAR.meal = "tr.vakfi"; K
 if (!KURAN_OKUMA.some(m => m[0] === KAYAR.okuma)) KAYAR.okuma = "ar";
 if (!KURAN_HIZLAR.includes(KAYAR.hiz)) KAYAR.hiz = 1;
 if (!["mushaf", "ayet"].includes(KAYAR.gorunum)) KAYAR.gorunum = "mushaf";
-KAYAR.boy = Math.min(44, Math.max(20, Number(KAYAR.boy) || 28));
+KAYAR.boy = Math.min(44, Math.max(18, Number(KAYAR.boy) || 24));
+if (!KAYAR.boyV2) { if (KAYAR.boy === 28) KAYAR.boy = 24; KAYAR.boyV2 = true; sakla("kuran", KAYAR); }
 const KURAN_TEKRAR = [[1, "1 kez"], [3, "3 kez"], [5, "5 kez"], [10, "10 kez"], [0, "Sürekli"]];
 if (!KURAN_TEKRAR.some(t => t[0] === KAYAR.tekrar)) KAYAR.tekrar = 1;
 const kayarSakla = () => sakla("kuran", KAYAR);
@@ -89,6 +90,25 @@ is.catch(() => QC_ONBELLEK.delete(k));
 if (QC_ONBELLEK.size > 40) QC_ONBELLEK.delete(QC_ONBELLEK.keys().next().value);
 return is;
 }
+function mealOk(no, p) {
+const once = mealOk.e && mealOk.e.isConnected ? mealOk.e : null;
+if (no == null || p == null) { if (once) once.classList.remove("simdi"); mealOk.e = null; return; }
+const l = document.querySelectorAll(`.ayetblok[data-ayet="${no}"] .mk, .ayet[data-ayet="${no}"] .mk`);
+if (!l.length) { if (once) once.classList.remove("simdi"); mealOk.e = null; return; }
+const i = typeof p === "number" ? p - 1 : Math.floor(p.oran * l.length);
+const w = l[Math.max(0, Math.min(l.length - 1, i))];
+if (w === once) return;
+if (once) once.classList.remove("simdi");
+w.classList.add("simdi"); mealOk.e = w;
+}
+function kelimeSar(metin) {
+const l = [];
+for (const t of String(metin).split(/\s+/)) {
+if (!t) continue;
+if (l.length && !/[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]/.test(t)) l[l.length - 1] += " " + t; else l.push(t);
+}
+return l.map(k => `<span class="mk">${esc(k)}</span>`).join(" ");
+}
 const KCALAR = {
 ses: new Audio(), on: new Audio(),
 sira: [], i: -1, sayfa: 0, caliyor: false, tek: false, surum: 0, kilit: null, hataSay: 0,
@@ -107,8 +127,10 @@ siraKur(ayetler, bas) {
 const h = hafizBilgi(KAYAR.hafiz), [med, , mbr] = KURAN_SESLI_MEAL, l = [], qc = this.qc || {};
 ayetler.forEach(ay => {
 const q = qc[ay.s + ":" + ay.a];
-if (ay.a === 1 && ay.s !== 1 && ay.s !== 9 && KAYAR.okuma !== "tr")
-l.push({ ...ay, tur: "ar", besmele: true, url: this.besmeleUrl || sesAdresi(h[0], h[2], 1), seg: null });
+if (ay.a === 1 && ay.s !== 1 && ay.s !== 9) {
+if (KAYAR.okuma !== "tr") l.push({ ...ay, tur: "ar", besmele: true, url: this.besmeleUrl || sesAdresi(h[0], h[2], 1), seg: null });
+if (KAYAR.okuma !== "ar") l.push({ ...ay, tur: "tr", besmele: true, url: sesAdresi(med, mbr, 1) });
+}
 if (KAYAR.okuma !== "tr") l.push({ ...ay, tur: "ar", url: q ? q.url : sesAdresi(h[0], h[2], ay.no), seg: q ? q.seg : null });
 if (KAYAR.okuma !== "ar") l.push({ ...ay, tur: "tr", url: sesAdresi(med, mbr, ay.no) });
 });
@@ -146,12 +168,12 @@ this.raf = requestAnimationFrame(adim);
 okGuncelle() {
 if (typeof kitapOk !== "function") return;
 const x = this.simdiki;
-if (!x || x.tur !== "ar" || x.besmele) { kitapOk(null); return; }
+if (!x || x.tur !== "ar" || x.besmele) { kitapOk(null); mealOk(null); return; }
 const ms = this.ses.currentTime * 1000 + 90;
 let p = null;
 if (x.seg && x.seg.length) { p = x.seg[0][0]; for (const s of x.seg) { if (ms >= s[1]) p = s[0]; else break; } }
 else if (this.ses.duration > 0) p = { oran: this.ses.currentTime / this.ses.duration };
-kitapOk(x.no, p);
+kitapOk(x.no, p); mealOk(x.no, p);
 },
 duraklat() { this.ses.pause(); this.caliyor = false; this.kilitBirak(); this.guncelle(); },
 devam() {
