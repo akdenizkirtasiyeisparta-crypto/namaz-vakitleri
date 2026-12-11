@@ -43,6 +43,7 @@ ayet && KAYAR.okunus ? kuranSayfaGetir(n, "tr.transliteration") : null,
 ]);
 if (id !== this.istek || YONLENDIR.aktif !== "okuyucu") return;
 this.veri = ar;
+this.baslikAyarla(ar);
 $("mushaf").innerHTML = ayet ? this.mealCiz(ar, meal, okunus) : this.mushafCiz(ar);
 this.hedefeGit();
 KCALAR.guncelle();
@@ -55,7 +56,7 @@ $("okTekrar").onclick = () => this.yukle();
 },
 sureBasi(s) {
 const [ayet, tip] = KURAN_SURE_BILGI[s - 1];
-return `<div class="sure-bas"><div class="sure-ar" lang="ar">${esc(KURAN_SURE_AR[s - 1])}</div><div class="sure-tr">${s}. ${esc(sureAdi(s))} Suresi • ${ayet} ayet • ${tip}</div></div>`
+return `<div class="sure-bas" data-sure-bas="${s}"><div class="sure-ar" lang="ar">${esc(KURAN_SURE_AR[s - 1])}</div><div class="sure-tr">${s}. ${esc(sureAdi(s))} Suresi • ${ayet} ayet • ${tip}</div></div>`
 + (s !== 1 && s !== 9 ? `<div class="besmele" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>` : "");
 },
 ayetSonu(ay) {
@@ -89,9 +90,20 @@ hedefeGit() {
 const h = this.hedef; this.hedef = null;
 if (!h || !this.veri) return;
 const ay = typeof h === "number" ? this.veri.find(x => x.no === h) : this.veri.find(x => x.s === h.s && x.a === h.a);
-if (!ay || (ay.a === 1 && typeof h !== "number")) return;
+if (!ay) return;
+if (ay.a === 1 && typeof h !== "number") {
+const b = document.querySelector(`[data-sure-bas="${ay.s}"]`), m = $("mushaf");
+if (b && m && b.previousElementSibling) window.scrollTo({ top: b.getBoundingClientRect().top + window.scrollY - 12 });
+return;
+}
 const e = document.querySelector(`[data-ayet="${ay.no}"]`);
 if (e) e.scrollIntoView({ block: "center" });
+},
+baslikAyarla(ar) {
+const say = {}; ar.forEach(x => { say[x.s] = (say[x.s] || 0) + 1; });
+let s = Number(Object.keys(say).sort((a, b) => say[b] - say[a])[0]);
+if (this.hedef && typeof this.hedef === "object" && say[this.hedef.s]) s = this.hedef.s;
+const b = $("okBaslik"); if (b && s) b.textContent = sureAdi(s);
 },
 takip() {
 if (this.oto && KCALAR.simdiki && KCALAR.sayfa !== this.sayfa) {

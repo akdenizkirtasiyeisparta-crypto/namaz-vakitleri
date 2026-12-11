@@ -58,7 +58,7 @@ return ay.metin;
 }
 const KCALAR = {
 ses: new Audio(), on: new Audio(),
-sira: [], i: -1, sayfa: 0, caliyor: false, tek: false, kilit: null, hataSay: 0,
+sira: [], i: -1, sayfa: 0, caliyor: false, tek: false, surum: 0, kilit: null, hataSay: 0,
 get simdiki() { return this.sira[this.i] || null; },
 siraKur(ayetler, bas) {
 const h = hafizBilgi(KAYAR.hafiz), [med, , mbr] = KURAN_SESLI_MEAL, l = [];
@@ -80,6 +80,7 @@ this.cal();
 tekCal(x, sayfa) { this.sira = [x]; this.i = 0; this.sayfa = sayfa; this.tek = true; this.hataSay = 0; this.cal(); },
 cal() {
 const x = this.simdiki; if (!x) return;
+this.surum++;
 this.ses.src = x.url; this.ses.playbackRate = KAYAR.hiz; this.ses.preservesPitch = true;
 const p = this.ses.play();
 if (p && p.catch) p.catch(e => { if (e && e.name === "AbortError") return; this.caliyor = false; this.guncelle(); });
@@ -119,14 +120,16 @@ if (this.sayfa >= 604) { this.durdur(); bildir("Hatim tamamlandı. Allah kabul e
 await this.baslat(this.sayfa + 1, null);
 },
 durdur() {
+this.surum++; this.tek = false;
 this.ses.pause(); this.ses.removeAttribute("src"); this.ses.load();
 this.sira = []; this.i = -1; this.caliyor = false; this.kilitBirak(); this.guncelle();
 },
 hizAyarla(h) { KAYAR.hiz = h; kayarSakla(); this.ses.playbackRate = h; this.guncelle(); },
 yenidenKur() {
-const x = this.simdiki; if (!x) return;
-const devamEt = this.caliyor;
+const x = this.simdiki; if (!x || this.tek) return;
+const devamEt = this.caliyor, surum = this.surum;
 kuranSayfaGetir(this.sayfa, "quran-uthmani").then(ay => {
+if (surum !== this.surum) return;
 const [l, k] = this.siraKur(ay, x.no); this.sira = l; this.i = k;
 if (devamEt) this.cal(); else { this.ses.removeAttribute("src"); this.guncelle(); }
 }).catch(() => { });
