@@ -78,10 +78,10 @@ return x;
 ceteleSatiri(simdi, vd) {
 if (typeof SAYFA.cetele === "undefined") return "";
 const c = SAYFA.cetele; if (!c.v) c.yukle();
-const l = c.durum(simdi), esle = [0, -1, 1, 2, 3, 4];
-return `<div class="cetele-hizli">${esle.map((ci, i) => ci < 0 ? "<span></span>"
-: `<button class="ch-dug${l[ci] ? " kilindi" : ""}" data-chiz="${ci}" aria-pressed="${!!l[ci]}" aria-label="${CETELE_AD[ci]} namazını ${l[ci] ? "kılınmadı yap" : "kıldım olarak işaretle"}">${l[ci] ? "✓" : ""}</button>`).join("")}</div>
-<div class="ch-alt"><span>${l.slice(0, 5).reduce((a, b) => a + b, 0)}/5 kılındı • kıldığın vaktin altına dokun</span><button class="ch-bag" data-git="cetele">Çetele ›</button></div>`;
+const l = c.durum(simdi), [say, n] = c.sayi(simdi), seri = c.seri();
+return `<div class="cz2"><div class="halka" style="--o:${(say / n * 360).toFixed(1)}deg" role="img" aria-label="Bugün ${say}/${n} kılındı"><i>${say}/${n}</i></div>
+<div class="d" style="--n:${n}">${CETELE_AD.slice(0, n).map((ad, i) => `<button data-chiz="${i}" aria-pressed="${!!l[i]}" aria-label="${ad} namazını ${l[i] ? "kılınmadı yap" : "kıldım olarak işaretle"}"><span class="${l[i] ? "k" : ""}">${l[i] ? "✓" : ""}</span>${ad}</button>`).join("")}</div></div>
+<div class="ch-alt"><span>${seri ? `🔥 ${seri} gün seri` : "Kıldığın namaza dokun"}</span><button class="ch-bag" data-git="cetele">Çetele ›</button></div>`;
 },
 sonra() {
 this.saniye();
