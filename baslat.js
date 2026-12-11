@@ -1,4 +1,6 @@
-document.querySelectorAll("nav.alt .nik").forEach(s => { s.innerHTML = ikon(s.dataset.ikon, "currentColor", 22); });
+altMenuIkonlari();
+setInterval(() => { if (altMenuIkonlari.g !== new Date().getDate()) { altMenuIkonlari.g = new Date().getDate(); altMenuIkonlari(); } }, 60000);
+altMenuIkonlari.g = new Date().getDate();
 konumKur();
 YONLENDIR.aktif = hashSayfa();
 YONLENDIR.goster(YONLENDIR.aktif);

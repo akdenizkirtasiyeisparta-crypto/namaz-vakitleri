@@ -43,17 +43,27 @@ m: "Bizi öldürdükten (uyuttuktan) sonra dirilten Allah'a hamdolsun. Dönüş 
 { g: "kuran", b: "Rabbenâ heb lenâ", ayet: ["25:74"] },
 { g: "kuran", b: "Rabbirhamhümâ (anne-baba için)", ayet: ["17:24"] },
 ];
-const DUA_ONBELLEK = "dua_ayet_v1";
-async function duaAyetGetir(ref) {
+const DUA_ONBELLEK = "dua_ayet_v2";
+async function duaAyetleriGetir(refs) {
+const [s, a] = refs[0].split(":").map(Number), n = refs.length, k = `${s}:${a}:${n}`;
 const ob = oku(DUA_ONBELLEK) || {};
-if (ob[ref]) return ob[ref];
-const r = await fetch(`https://api.alquran.cloud/v1/ayah/${ref}/editions/quran-uthmani,tr.transliteration,tr.diyanet`);
-if (!r.ok) throw new Error("indirilemedi");
+if (Array.isArray(ob[k]) && ob[k].length === n) return ob[k];
+let son;
+for (let d = 0; d < 3; d++) {
+try {
+const c = new AbortController(), z = setTimeout(() => c.abort(), 12000);
+const r = await fetch(`https://api.alquran.cloud/v1/surah/${s}/editions/quran-uthmani,tr.transliteration,tr.diyanet?offset=${a - 1}&limit=${n}`, { signal: c.signal }).finally(() => clearTimeout(z));
+if (!r.ok) throw new Error("durum " + r.status);
 const j = await r.json();
-if (!j || j.code !== 200 || !Array.isArray(j.data) || j.data.length < 3) throw new Error("indirilemedi");
-const [ar, ok, m] = j.data, a = { ar: besmeleAyir({ s: ar.surah.number, a: ar.numberInSurah, metin: ar.text }), ok: ok.text, m: m.text, s: ar.surah.number, n: ar.numberInSurah };
-const yeni = oku(DUA_ONBELLEK) || {}; yeni[ref] = a; sakla(DUA_ONBELLEK, yeni);
-return a;
+if (!j || j.code !== 200 || !Array.isArray(j.data) || j.data.length < 3) throw new Error("veri");
+const [ar, ok, m] = j.data.map(e => e.ayahs);
+if (!ar || ar.length !== n) throw new Error("veri");
+const l = ar.map((x, i) => ({ ar: besmeleAyir({ s, a: x.numberInSurah, metin: String(x.text).replace(/^\uFEFF/, "") }), ok: ok[i].text, m: m[i].text, n: x.numberInSurah }));
+const yeni = oku(DUA_ONBELLEK) || {}; yeni[k] = l; sakla(DUA_ONBELLEK, yeni);
+return l;
+} catch (e) { son = e; await new Promise(r => setTimeout(r, 800 * (d + 1))); }
+}
+throw son;
 }
 SAYFA.dualar = {
 sekme: "vakitler",
@@ -81,17 +91,18 @@ for (const [i, d] of DUALAR.entries()) {
 if (d.g !== this.grup || !d.ayet) continue;
 const k = document.querySelector(`[data-dgovde="${i}"]`); if (!k) continue;
 try {
-const l = await Promise.all(d.ayet.map(duaAyetGetir));
+const l = await duaAyetleriGetir(d.ayet);
 if (!k.isConnected) return;
 k.innerHTML = this.govde(l.map(a => a.ar + " " + arapRakam(a.n)).join(" "), l.map(a => a.ok).join(" "), l.map(a => a.m).join(" "));
-} catch (e) { if (k.isConnected) k.innerHTML = `<div class="kucukyazi">İndirilemedi. İnternet bağlantınızı kontrol edin.</div>`; }
+} catch (e) { if (k.isConnected) k.innerHTML = `<div class="r"><span class="kucukyazi">İndirilemedi. İnternet bağlantınızı kontrol edin.</span><button class="secim" data-dtekrar>Tekrar dene</button></div>`; }
 }
 },
 sonra() {
 kuranFontYukle();
 this.ayetleriDoldur();
 $("icerik").onclick = e => {
-const b = e.target.closest("[data-dgrup],[data-dsay]"); if (!b) return;
+const b = e.target.closest("[data-dgrup],[data-dsay],[data-dtekrar]"); if (!b) return;
+if (b.dataset.dtekrar !== undefined) { b.closest("[data-dgovde]").innerHTML = `<div class="kucukyazi">Yükleniyor…</div>`; this.ayetleriDoldur(); return; }
 if (b.dataset.dgrup) { this.grup = b.dataset.dgrup; YONLENDIR.yenile(); return; }
 const i = Number(b.dataset.dsay), d = DUALAR[i];
 this.say[i] = ((this.say[i] || 0) + 1) % (d.adet + 1);

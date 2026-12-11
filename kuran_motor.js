@@ -35,15 +35,22 @@ n = Math.min(604, Math.max(1, Math.round(Number(n) || 1)));
 const k = ed + ":" + n;
 if (KURAN_ONBELLEK.has(k)) return KURAN_ONBELLEK.get(k);
 const is = (async () => {
-const r = await fetch(KURAN_API + n + "/" + encodeURIComponent(ed));
+let j, son;
+for (let d = 0; d < 3 && !j; d++) {
+try {
+const c = new AbortController(), z = setTimeout(() => c.abort(), 12000);
+const r = await fetch(KURAN_API + n + "/" + encodeURIComponent(ed), { signal: c.signal }).finally(() => clearTimeout(z));
 if (!r.ok) throw new Error("Sunucu yanıtı: " + r.status);
-const j = await r.json();
+j = await r.json();
+} catch (e) { son = e; if (d < 2) await new Promise(r => setTimeout(r, 700 * (d + 1))); }
+}
+if (!j) throw son;
 if (!j || j.code !== 200 || !j.data || !Array.isArray(j.data.ayahs)) throw new Error("Beklenmeyen veri");
 return j.data.ayahs.map(x => ({
 no: Number(x.number) | 0,
 s: Number(x.surah && x.surah.number) | 0,
 a: Number(x.numberInSurah) | 0,
-metin: String(x.text || ""),
+metin: String(x.text || "").replace(/^\uFEFF/, ""),
 })).filter(x => x.no > 0 && x.no <= 6236 && x.s >= 1 && x.s <= 114 && x.a >= 1);
 })();
 KURAN_ONBELLEK.set(k, is);

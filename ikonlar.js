@@ -42,11 +42,23 @@ sozler: `<path d="M4 4.5h16a1.6 1.6 0 0 1 1.6 1.6v9.6a1.6 1.6 0 0 1-1.6 1.6h-8.6
 <path d="M7.6 13.4c-.2-2.4.6-3.8 2.4-4.4l.3.9c-.9.4-1.3 1-1.3 1.8h1.2v1.7zM13 13.4c-.2-2.4.6-3.8 2.4-4.4l.3.9c-.9.4-1.3 1-1.3 1.8h1.2v1.7z" fill="{A}"/>`,
 paylas: `<path d="M8 10.6l7.6-4.2M8 13.4l7.6 4.2" stroke="{A}" stroke-width="1.8"/>
 <circle cx="6.2" cy="12" r="3.1" fill="{A}"/><circle cx="17.8" cy="5.6" r="3.1" fill="{B}" stroke="{A}" stroke-width="1.6"/><circle cx="17.8" cy="18.4" r="3.1" fill="{B}" stroke="{A}" stroke-width="1.6"/>`,
+vakit: `<path d="M5.5 20.5v-6.2a6.5 6.5 0 0 1 13 0v6.2z" fill="{B}" stroke="{A}" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M12 7.8V5.2" stroke="{A}" stroke-width="1.4" stroke-linecap="round"/><path d="M12.9 2.6a1.4 1.4 0 1 0 .3 2.3 1.1 1.1 0 1 1-.3-2.3z" fill="{A}"/>
+<circle cx="12" cy="15.2" r="3.1" fill="none" stroke="{A}" stroke-width="1.4"/><path d="M12 13.6v1.6l1.1.7" stroke="{A}" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M3 20.6h18" stroke="{A}" stroke-width="1.5" stroke-linecap="round"/>`,
+yaprak: `<path d="M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v15.5H3.5V5A1.5 1.5 0 0 1 5 3.5z" fill="{B}" stroke="{A}" stroke-width="1.5"/>
+<path d="M3.5 5A1.5 1.5 0 0 1 5 3.5h14A1.5 1.5 0 0 1 20.5 5v3h-17z" fill="{A}"/>
+<text x="12" y="17.6" text-anchor="middle" font-size="8.5" font-weight="800" fill="{A}" font-family="Inter,Arial,sans-serif">{G}</text>`,
 ayar: `<path d="M10.3 2.6h3.4l.5 2.5 1.6.9 2.4-.8 1.7 2.9-1.9 1.7v1.9l1.9 1.7-1.7 2.9-2.4-.8-1.6.9-.5 2.5h-3.4l-.5-2.5-1.6-.9-2.4.8-1.7-2.9 1.9-1.7V11l-1.9-1.7 1.7-2.9 2.4.8 1.6-.9z" fill="{B}" stroke="{A}" stroke-width="1.5" stroke-linejoin="round"/>
 <circle cx="12" cy="12" r="3.1" fill="{A}"/>`,
 };
 function renkliIkon(ad, ana, acik, boy = 28) {
 const g = IKON_RENKLI[ad];
 if (!g) return ikon(ad, ana, boy - 4);
-return `<svg width="${boy}" height="${boy}" viewBox="0 0 24 24" aria-hidden="true">${g.replace(/\{A\}/g, ana).replace(/\{B\}/g, acik)}</svg>`;
+return `<svg width="${boy}" height="${boy}" viewBox="0 0 24 24" aria-hidden="true">${g.replace(/\{A\}/g, ana).replace(/\{B\}/g, acik).replace("{G}", new Date().getDate())}</svg>`;
+}
+function altMenuIkonlari() {
+document.querySelectorAll("nav.alt .nik").forEach(s => {
+s.innerHTML = s.dataset.ikon === "vakit" ? renkliIkon("vakit", "#E8C46A", "#24396b", 34) : renkliIkon(s.dataset.ikon, s.dataset.renk || "#555", "#fff", 26);
+});
 }
