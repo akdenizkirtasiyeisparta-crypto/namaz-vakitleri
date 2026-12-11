@@ -435,3 +435,10 @@ header.ust .cz2 .d button{min-height:34px}
 .no-dua .no-anlam{margin:.3rem 0;line-height:1.5;font-size:.9rem}
 .no-dua details summary{cursor:pointer;color:#8A6A2F;font-weight:700;font-size:.85rem;margin:.3rem 0}
 .no-dinle{margin-top:6px}
+#mushaf{transition:opacity .15s}
+#mushaf.gec-yukle{opacity:.45}
+#mushaf.gec-ileri{animation:sayfaIleri .26s ease-out}
+#mushaf.gec-geri{animation:sayfaGeri .26s ease-out}
+@keyframes sayfaIleri{from{transform:translateX(-28%);opacity:.2}to{transform:none;opacity:1}}
+@keyframes sayfaGeri{from{transform:translateX(28%);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#mushaf.gec-ileri,#mushaf.gec-geri{animation:none}}

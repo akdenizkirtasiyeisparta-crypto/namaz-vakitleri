@@ -17,7 +17,7 @@ const [s, a] = KURAN_SAYFA[this.sayfa - 1];
 const gorunumler = [["mushaf", "Kitap"], ["ayet", "Meal'li"]], kitap = KAYAR.gorunum === "mushaf";
 return `<div class="ust kucuk"><div class="r">
 <button class="geri" data-git="kuran" aria-label="Kur'an sayfasına dön">${ikon("geri", "#fff")}</button>
-<div style="flex:1;min-width:0"><h1 id="okBaslik">${esc(sureAdi(s))}</h1><div class="altyazi">Sayfa ${this.sayfa} • ${cuzBul(s, a)}. cüz</div></div>
+<div style="flex:1;min-width:0"><h1 id="okBaslik">${esc(sureAdi(s))}</h1><div class="altyazi" id="okAlt">Sayfa ${this.sayfa} • ${cuzBul(s, a)}. cüz</div></div>
 <button class="geri" id="okAyar" aria-label="Okuma ayarları">${ikon("ayar", "#fff")}</button>
 </div>${CAMI_SILUET}</div>
 <section class="kart kuran-arac">
@@ -35,19 +35,27 @@ ${kitap ? '<span class="kucukyazi" style="align-self:center">Sayfayı kaydırara
 <button class="dug ikinci" id="okSonraki" ${this.sayfa >= 604 ? "disabled" : ""}>Sonraki ›</button>
 </div>`;
 },
-async yukle() {
+yerlestir(html, yon) {
+const m = $("mushaf"); if (!m) return;
+m.classList.remove("gec-yukle", "gec-ileri", "gec-geri");
+m.innerHTML = html;
+if (yon) { void m.offsetWidth; m.classList.add(yon > 0 ? "gec-ileri" : "gec-geri"); }
+},
+async yukle(yon) {
 const n = this.sayfa, id = ++this.istek, ayet = KAYAR.gorunum === "ayet";
+const bekle = yon ? setTimeout(() => { const m = $("mushaf"); if (m && id === this.istek) m.classList.add("gec-yukle"); }, 180) : 0;
 if (!ayet) {
 try {
 const [kv] = await Promise.all([kitapSayfaGetir(n), kitapFont(n)]);
 if (id !== this.istek || YONLENDIR.aktif !== "okuyucu") return;
 this.veri = kv;
+clearTimeout(bekle);
 this.baslikAyarla(kv);
-$("mushaf").innerHTML = kitapCiz(n, kv);
+this.yerlestir(kitapCiz(n, kv), yon);
 kitapSigdir(); kitapIzle();
 this.hedefeGit();
 KCALAR.guncelle();
-kitapOnYukle(n + 1);
+kitapOnYukle(n + 1); kitapOnYukle(n - 1);
 return;
 } catch (e) {
 if (id !== this.istek || YONLENDIR.aktif !== "okuyucu") return;
@@ -61,13 +69,18 @@ ayet && KAYAR.okunus ? kuranSayfaGetir(n, "tr.transliteration") : null,
 ]);
 if (id !== this.istek || YONLENDIR.aktif !== "okuyucu") return;
 this.veri = ar;
+clearTimeout(bekle);
 this.baslikAyarla(ar);
-$("mushaf").innerHTML = ayet ? this.mealCiz(ar, meal, okunus) : this.mushafCiz(ar);
+this.yerlestir(ayet ? this.mealCiz(ar, meal, okunus) : this.mushafCiz(ar), yon);
+if (yon) { const m = $("mushaf"); if (m && m.getBoundingClientRect().top < 0) window.scrollTo({ top: m.getBoundingClientRect().top + window.scrollY - 8 }); }
 this.hedefeGit();
 KCALAR.guncelle();
 if (n < 604) kuranSayfaGetir(n + 1, "quran-uthmani").catch(() => { });
+if (n > 1) kuranSayfaGetir(n - 1, "quran-uthmani").catch(() => { });
 } catch (e) {
+clearTimeout(bekle);
 if (id !== this.istek || !$("mushaf")) return;
+$("mushaf").classList.remove("gec-yukle");
 $("mushaf").innerHTML = `<div class="uyari" style="direction:ltr;text-align:left">Sayfa indirilemedi. İnternet bağlantınızı kontrol edin.<div style="margin-top:8px"><button class="dug" id="okTekrar">Tekrar dene</button></div></div>`;
 $("okTekrar").onclick = () => this.yukle();
 }
@@ -129,7 +142,7 @@ const b = $("okBaslik"); if (b && s) b.textContent = sureAdi(s);
 },
 takip() {
 if (this.oto && KCALAR.simdiki && KCALAR.sayfa !== this.sayfa) {
-this.sayfa = KCALAR.sayfa; this.kaydir = true; YONLENDIR.yenile();
+this.sayfaDegis(KCALAR.sayfa);
 }
 },
 async ayetPencere(i) {
@@ -202,15 +215,28 @@ if (KAYAR.gorunum === g) return;
 KAYAR.gorunum = g; kayarSakla();
 this.kaydir = true; YONLENDIR.yenile();
 },
+sayfaDegis(y, elle) {
+y = Math.min(604, Math.max(1, Math.round(Number(y) || 1)));
+if (y === this.sayfa || !$("mushaf")) return;
+const yon = y > this.sayfa ? 1 : -1;
+if (elle && yon > 0 && this.sayfa === this.sayfa0 && Date.now() - this.acilis >= 30000) HATIM.sayfaOkundu(this.sayfa, "oto");
+this.sayfa = y; this.sayfa0 = y; this.acilis = Date.now();
+if (elle) this.oto = false;
+const [s, a] = KURAN_SAYFA[y - 1];
+if ($("okAlt")) $("okAlt").textContent = `Sayfa ${y} • ${cuzBul(s, a)}. cüz`;
+$("okOnceki").disabled = y <= 1; $("okSonraki").disabled = y >= 604;
+const on = HATIM.okundu(y), b = $("okOkudum");
+b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+b.querySelector(".tab").textContent = `${y} / 604`;
+$("okOkudumYazi").textContent = on ? "✓ okundu" : "okudum ✓";
+kuranPencereKapat();
+this.yukle(yon);
+},
 sonra() {
 kuranFontYukle();
 document.body.classList.add("okuyucu-acik");
-const acilis = Date.now(), sayfa0 = this.sayfa;
-const git = d => {
-const y = Math.min(604, Math.max(1, this.sayfa + d)); if (y === this.sayfa) return;
-if (d > 0 && this.sayfa === sayfa0 && Date.now() - acilis >= 30000) HATIM.sayfaOkundu(this.sayfa, "oto");
-this.sayfa = y; this.oto = false; this.kaydir = true; YONLENDIR.yenile();
-};
+this.acilis = Date.now(); this.sayfa0 = this.sayfa;
+const git = d => this.sayfaDegis(this.sayfa + d, true);
 $("okOkudum").onclick = () => {
 const on = HATIM.degistir(this.sayfa), b = $("okOkudum");
 b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);

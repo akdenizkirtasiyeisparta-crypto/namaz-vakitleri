@@ -26,9 +26,8 @@ x += `<section class="kart ozel" id="kDevam"><div style="min-width:0"><div class
 }
 x += hatimKarti();
 x += kart("Sık okunanlar", `<div class="cipsec">${KURAN_SIK.map(s => `<button class="secim" data-sure="${s}">${esc(sureAdi(s))}</button>`).join("")}</div>`);
-const sonSayfa = (son && son.sayfa) || 1;
 x += `<section class="kart"><div class="k-secim" role="tablist">
-<button class="k-tas k-kitap" id="kKitap"><span class="k-ik">${ikon("mushafAc", "#E8C46A", 34)}</span><b>Kitaptan oku</b><small>${son && son.sayfa ? "Sayfa " + sonSayfa + "'den devam" : "1. sayfadan başla"}</small></button>
+<button class="k-tas k-kitap" id="kKitap"><span class="k-ik">${ikon("mushafAc", "#E8C46A", 34)}</span><b>Kitaptan oku</b><small>1. sayfadan başla</small></button>
 ${[["sure", "sureler", "Sureler", "114 sure"], ["cuz", "cuzler", "Cüzler", "30 cüz"]].map(([k, ik, a, alt]) =>
 `<button class="k-tas${this.bolum === k ? " on" : ""}" role="tab" aria-selected="${this.bolum === k}" data-bolum="${k}"><span class="k-ik">${ikon(ik, this.bolum === k ? "#fff" : "#0F6E56", 30)}</span><b>${a}</b><small>${alt}</small></button>`).join("")}
 </div><div id="kBolum" style="margin-top:.9rem"></div></section>`;
@@ -74,7 +73,7 @@ const b = e.target.closest("[data-bolum],[data-sure],[data-cuz],#kDevam,#kKitap"
 if (!b) return;
 if (b.id === "kKitap") {
 if (KAYAR.gorunum !== "mushaf") { KAYAR.gorunum = "mushaf"; kayarSakla(); }
-const son = KAYAR.son; SAYFA.okuyucu.ac((son && son.sayfa) || 1, son && son.sayfa ? { s: son.s, a: son.a } : null); return;
+SAYFA.okuyucu.ac(1, null); return;
 }
 if (b.dataset.bolum) { this.bolum = b.dataset.bolum; YONLENDIR.yenile(); setTimeout(() => { const k = $("kBolum"); if (k) k.scrollIntoView({ block: "start", behavior: "smooth" }); }, 30); }
 else if (b.dataset.sure) { const s = Number(b.dataset.sure); SAYFA.okuyucu.ac(sureSayfasi(s), { s, a: 1 }); }
