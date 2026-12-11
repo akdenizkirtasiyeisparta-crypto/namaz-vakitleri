@@ -29,6 +29,7 @@ let x = `<header class="ust">
 <div class="sn tab" id="sn">--:--:--</div><div class="yazi" id="kalanYazi"></div></div></div>
 <div class="cipler tab">${s.map((t, i) => `<div class="cip ${i === vd.akt ? "akt" : ""}"><span>${AD[i]}</span><b>${t}</b></div>`).join("")}</div>
 ${this.ceteleSatiri(simdi, vd)}
+${this.yaklasanSatiri(simdi)}
 <div class="kaynak">${esc(DURUM.kaynak)}</div>${CAMI_SILUET}</header>`;
 const hv = typeof HATIM !== "undefined" ? HATIM.veri() : null;
 x += `<div class="kisa"><button class="kb2" data-git="dualar" style="--a:#FFF0D6">${ikonResim("dualar", 46)}<span>Dualar<small>Namaz sonrası tesbihat</small></span></button>
@@ -43,13 +44,6 @@ x += GUNUN_AYETI.kart(simdi);
 x += BILDIRIM.oneriKarti() || PWA.oneriKarti();
 const ker = kerahatAraliklari(simdi, s).find(([a, c]) => simdi >= a && simdi < c);
 if (ker) x += `<section class="kart uyari-kart"><b>Kerahat vakti</b> (${ker[2].toLocaleLowerCase("tr")}): ${ss(ker[0])}–${ss(ker[1])}. Bu sürede namaz kılınmaz.</section>`;
-const oz = enYakinOzelGun(simdi);
-if (oz) {
-const gun = gunFark(oz.tarih, b), ayni = yaklasanlar(oz.tarih, 0).filter(o => o.ad !== oz.ad).map(o => o.ad);
-x += `<section class="kart ozel" data-git="dini"><div style="min-width:0"><div class="kb" style="margin:0">${gun === 0 ? "Bugün" : gun === 1 ? "Yarın" : "Yaklaşan"}</div>
-<div class="ad">${esc(oz.ad)}</div><div class="kucukyazi">${esc([...ayni, kisaTarih(oz.tarih)].join(" • "))}</div></div>
-<div class="gunkutu"><b>${gun}</b>gün</div></section>`;
-}
 const soz = sozSec(simdi, vd.akt);
 x += kart(`Vaktin sözü • ${TUR_ADI[soz.tur]}`, `<blockquote class="soz">“${esc(soz.metin)}”</blockquote>
 <div class="r"><span class="kucukyazi">— ${esc(soz.kaynak)}</span><button class="bag" data-sozpaylas>Paylaş ›</button></div>`);
@@ -74,6 +68,12 @@ t += `<tr class="${i ? "" : "bugun"}"><td class="${cuma ? "cuma" : ""}">${GUN_KI
 }
 x += kart("Bu hafta", `<table class="vtablo tab">${t}</table><div style="text-align:right;margin-top:8px"><button class="bag" data-git="imsakiye">Aylık imsakiye ›</button></div>`);
 return x;
+},
+yaklasanSatiri(simdi) {
+const oz = enYakinOzelGun(simdi); if (!oz) return "";
+const gun = gunFark(oz.tarih, gunBasi(simdi)), ayni = yaklasanlar(oz.tarih, 0).filter(o => o.ad !== oz.ad).map(o => o.ad);
+return `<button class="yg4" data-git="dini"><span class="yap" aria-hidden="true"><small>${AYLAR[oz.tarih.getMonth()].slice(0, 3).toLocaleUpperCase("tr")}</small><b>${oz.tarih.getDate()}</b></span>
+<span class="m"><b>${esc(oz.ad)}</b><span>${esc([...ayni, GUNLER[oz.tarih.getDay()], kalanYazi(gun)].join(" • "))}</span></span><span class="g" aria-hidden="true">›</span></button>`;
 },
 ceteleSatiri(simdi, vd) {
 if (typeof SAYFA.cetele === "undefined") return "";

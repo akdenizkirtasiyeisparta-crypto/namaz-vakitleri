@@ -357,3 +357,12 @@ body.okuyucu-acik .kitap{margin:2px auto;padding:.25rem .3rem .2rem;outline-offs
 .cz2 .d span{width:26px;height:26px;margin:0 auto 2px;border-radius:50%;border:1.5px solid rgba(232,196,106,.8);display:grid;place-items:center;color:#fff;font-weight:900;font-size:.8rem;transition:transform .15s}
 .cz2 .d span.k{background:#1D9E75;border-color:#5DCAA5}
 .cz2 .d button:active span{transform:scale(.85)}
+.yg4{display:flex;align-items:center;gap:12px;width:100%;margin-top:4px;background:linear-gradient(90deg,rgba(232,196,106,.18),rgba(232,196,106,.03));border:0;border-left:3px solid #E8C46A;border-radius:12px;padding:7px 10px;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.yg4 .yap{width:42px;flex:none;background:#fff;border-radius:8px;overflow:hidden;text-align:center;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.yg4 .yap small{display:block;background:#C0392B;color:#fff;font-size:.55rem;font-weight:800;padding:3px 0}
+.yg4 .yap b{display:block;color:#152447;font-size:1.1rem;padding:4px 0 5px}
+.yg4 .m{flex:1;min-width:0}.yg4 .m b{display:block;font-size:.92rem}.yg4 .m span{display:block;font-size:.72rem;color:#d3d9ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yg4 .g{color:#E8C46A;font-weight:800;font-size:1.1rem;flex:none}
+header.ust .ch-alt{margin-top:2px}
+header.ust .kaynak{margin-top:.3rem}
+header.ust svg.cami{height:22px;margin-top:.15rem}
