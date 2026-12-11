@@ -168,7 +168,8 @@ kuranPencere(`<div class="r"><h2>Okuma ayarları</h2><button class="kapat" data-
 <select class="giris" id="ayHafiz">${KURAN_HAFIZ.map(([k, a]) => `<option value="${k}"${KAYAR.hafiz === k ? " selected" : ""}>${esc(a)}</option>`).join("")}</select></div>
 <div class="ayar-blok"><div class="kb">Okuma şekli</div>${sec("okuma", KURAN_OKUMA, KAYAR.okuma)}</div>
 <div class="ayar-blok"><label class="kb" for="ayMeal">Yazılı meal</label>
-<select class="giris" id="ayMeal">${KURAN_MEAL.map(([k, a]) => `<option value="${k}"${KAYAR.meal === k ? " selected" : ""}>${esc(a)}</option>`).join("")}</select></div>
+<select class="giris" id="ayMeal">${KURAN_MEAL.map(([k, a]) => `<option value="${k}"${KAYAR.meal === k ? " selected" : ""}>${esc(a)}</option>`).join("")}</select>
+<div class="kucukyazi" style="margin-top:4px">Sesli Türkçe meal Diyanet Vakfı mealidir. Başka bir meal seçerseniz yazı ile okunan farklı olur.</div></div>
 <div class="ayar-blok"><div class="kb">Görünüm</div>${sec("gorunum", [["mushaf", "Mushaf (meal dokununca)"], ["ayet", "Ayet ayet meal'li"]], KAYAR.gorunum)}</div>
 <div class="ayar-blok"><div class="kb">Türkçe okunuş</div>${sec("okunus", [["true", "Göster"], ["false", "Gösterme"]], KAYAR.okunus)}</div>
 <div class="ayar-blok"><div class="kb">Ezber: her ayeti kaç kez okusun</div>${sec("tekrar", KURAN_TEKRAR, KAYAR.tekrar)}</div>

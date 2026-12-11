@@ -1,10 +1,11 @@
 const KURAN_API = "https://api.alquran.cloud/v1/page/";
 const KURAN_SES = "https://cdn.islamic.network/quran/audio/";
 const BESMELE_BAS = "بِسْمِ";
-const KAYAR_VARSAYILAN = { hafiz: "ar.alafasy", okuma: "ar", meal: "tr.diyanet", gorunum: "mushaf", okunus: false, boy: 28, hiz: 1, tekrar: 1, son: null };
+const KAYAR_VARSAYILAN = { hafiz: "ar.alafasy", okuma: "ar", meal: "tr.vakfi", gorunum: "mushaf", okunus: false, boy: 28, hiz: 1, tekrar: 1, son: null };
 const KAYAR = Object.assign({}, KAYAR_VARSAYILAN, oku("kuran") || {});
 if (!KURAN_HAFIZ.some(h => h[0] === KAYAR.hafiz)) KAYAR.hafiz = KAYAR_VARSAYILAN.hafiz;
 if (!KURAN_MEAL.some(m => m[0] === KAYAR.meal)) KAYAR.meal = KAYAR_VARSAYILAN.meal;
+if (!KAYAR.mealV2) { if (KAYAR.meal === "tr.diyanet") KAYAR.meal = "tr.vakfi"; KAYAR.mealV2 = true; sakla("kuran", KAYAR); }
 if (!KURAN_OKUMA.some(m => m[0] === KAYAR.okuma)) KAYAR.okuma = "ar";
 if (!KURAN_HIZLAR.includes(KAYAR.hiz)) KAYAR.hiz = 1;
 if (!["mushaf", "ayet"].includes(KAYAR.gorunum)) KAYAR.gorunum = "mushaf";

@@ -38,8 +38,8 @@ const KURAN_HAFIZ = [
 ];
 const KURAN_SESLI_MEAL = ["tr.vakfi-audio", "Türkçe meal (Diyanet Vakfı)", 128];
 const KURAN_MEAL = [
+["tr.vakfi", "Diyanet Vakfı (sesli meal ile aynı)"],
 ["tr.diyanet", "Diyanet İşleri"],
-["tr.vakfi", "Diyanet Vakfı"],
 ["tr.yazir", "Elmalılı Hamdi Yazır"],
 ["tr.ates", "Süleyman Ateş"],
 ["tr.bulac", "Ali Bulaç"],
