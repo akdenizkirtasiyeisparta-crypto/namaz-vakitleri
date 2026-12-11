@@ -14,7 +14,17 @@ const { DINI, SOZ } = require("../lib/veri");
 
 const AD = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"];
 const PENCERE = 3;   // dakika
-const GERI = [10, 5, 1];  // geri sayım bildirimleri (ezandan kaç dakika önce)
+const GERI = [10, 5, 1];
+const SAHUR_ONCE = 45;    // sahur hatırlatması: imsaktan kaç dakika önce
+/* Ramazan günleri (oruç tutulan günler): başlangıçtan bayramın 1. gününe kadar */
+const RAMAZAN = (() => {
+  const l = [];
+  for (const [t, ad] of DINI) if (ad.startsWith("Ramazan Başlangıcı")) {
+    const b = DINI.find(([t2, ad2]) => ad2 === "Ramazan Bayramı 1. Gün" && t2 > t);
+    if (b) l.push([t, b[0]]);
+  }
+  return l;
+})();  // geri sayım bildirimleri (ezandan kaç dakika önce)
 const baslikHarf = s => s.toLocaleLowerCase("tr").replace(/(^|\s)\S/g, c => c.toLocaleUpperCase("tr"));
 const dakika = s => { const [h, m] = s.split(":"); return +h * 60 + +m; };
 
@@ -71,6 +81,18 @@ module.exports = async (req, res) => {
         }
         if (!a.geri && a.once > 0 && t - a.once >= 0 && su >= t - a.once && su < t - a.once + PENCERE)
           isler.push([parca[j], a, `gnd:${parca[j]}:${tarih}:${v}:h`, { baslik: `${AD[v]} vaktine ${a.once} dakika`, govde: `${yer}: ${AD[v]} ${s[v]}`, etiket: "hatirlatma-" + v }]);
+      }
+      /* Cuma: Perşembe 20:00 "yarın Cuma", Cuma 09:30 Kehf hatırlatması */
+      const hg = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      if (a.cuma && hg === 4 && su >= 20 * 60 && su < 20 * 60 + PENCERE)
+        isler.push([parca[j], a, `gnd:${parca[j]}:${tarih}:c1`, { baslik: "🕌 Yarın Cuma", govde: "Cuma gecenizi dua ve salavatla ihya etmeyi unutmayın.", etiket: "cuma" }]);
+      if (a.cuma && hg === 5 && su >= 9 * 60 + 30 && su < 9 * 60 + 30 + PENCERE)
+        isler.push([parca[j], a, `gnd:${parca[j]}:${tarih}:c2`, { baslik: "📖 Hayırlı Cumalar", govde: "Bugün Kehf Suresi'ni okudunuz mu? Açmak için dokunun.", etiket: "cuma", url: "/#kehf" }]);
+      /* Ramazan: sahur hatırlatması */
+      if (a.sahur && RAMAZAN.some(([b, son]) => tarih >= b && tarih < son)) {
+        const z = dakika(s[0]) - SAHUR_ONCE;
+        if (z >= 0 && su >= z && su < z + PENCERE)
+          isler.push([parca[j], a, `gnd:${parca[j]}:${tarih}:sahur`, { baslik: "🌙 Sahur vakti", govde: `${yer}: İmsak ${s[0]} • ${SAHUR_ONCE} dakika kaldı.`, etiket: "sahur", url: "/#vakitler" }]);
       }
       if (a.kandil && su >= 9 * 60 && su < 9 * 60 + PENCERE) {
         for (const [t, ad, tur] of DINI) if (t === tarih && tur)

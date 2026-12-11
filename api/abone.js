@@ -32,7 +32,7 @@ function denetle(g) {
   if (!Number.isInteger(g.tz) || g.tz < -720 || g.tz > 840) return "Geçersiz saat dilimi";
   if (!ay || !Array.isArray(ay.vakitler) || ay.vakitler.length !== 6 || !ay.vakitler.every(v => typeof v === "boolean")) return "Geçersiz vakit seçimi";
   if (!ONCE.includes(ay.once) || typeof ay.kandil !== "boolean") return "Geçersiz ayar";
-  if (ay.geri !== undefined && typeof ay.geri !== "boolean") return "Geçersiz ayar";
+  for (const k of ["geri", "cuma", "sahur"]) if (ay[k] !== undefined && typeof ay[k] !== "boolean") return "Geçersiz ayar";
   return null;
 }
 
@@ -66,7 +66,7 @@ module.exports = async (req, res) => {
   const kayit = {
     abonelik: { endpoint: g.abonelik.endpoint, keys: { p256dh: g.abonelik.keys.p256dh, auth: g.abonelik.keys.auth } },
     lat: Math.round(g.yer.lat * 1e4) / 1e4, lng: Math.round(g.yer.lng * 1e4) / 1e4, il: g.yer.il, tz: g.tz,
-    vakitler: g.ayar.vakitler, once: g.ayar.once, kandil: g.ayar.kandil, geri: g.ayar.geri === true, zaman: Date.now(),
+    vakitler: g.ayar.vakitler, once: g.ayar.once, kandil: g.ayar.kandil, geri: g.ayar.geri === true, cuma: g.ayar.cuma === true, sahur: g.ayar.sahur === true, zaman: Date.now(),
   };
   await depo.toplu([["SET", "abone:" + no, JSON.stringify(kayit)], ["SADD", "aboneler", no]]);
 
