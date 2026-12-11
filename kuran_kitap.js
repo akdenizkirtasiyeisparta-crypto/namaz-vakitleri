@@ -41,9 +41,10 @@ kitapFont(n).catch(() => { });
 function kitapCiz(n, ayetler) {
 const satirlar = {}, ozel = {};
 ayetler.forEach((ay, i) => {
+let sira = 0;
 ay.kelimeler.forEach(w => {
 (satirlar[w.satir] = satirlar[w.satir] || []).push(
-`<span class="kk${w.son ? " kk-son" : ""}" data-ayet="${ay.no}" data-i="${i}">${esc(w.kod)}</span>`);
+`<span class="kk${w.son ? " kk-son" : ""}" data-ayet="${ay.no}" data-i="${i}"${w.son ? "" : ` data-w="${++sira}"`}>${esc(w.kod)}</span>`);
 });
 if (ay.a === 1) {
 const L = ay.kelimeler[0].satir;
@@ -66,7 +67,7 @@ const say = {}; ayetler.forEach(a => { say[a.s] = (say[a.s] || 0) + 1; });
 const anaSure = Number(Object.keys(say).sort((a, b) => say[b] - say[a])[0]) || s0;
 return `<div class="kitap${n <= 2 ? " kitap-ilk" : ""}">
 <div class="kitap-ust"><span>${cuzBul(s0, a0)}. Cüz</span><span>${esc(sureAdi(anaSure))} Suresi</span></div>
-<div class="kitap-satirlar" id="kitapSatirlar" dir="rtl">${x}</div>
+<div class="kitap-satirlar" id="kitapSatirlar" dir="rtl">${x}<div class="kitap-ok gizli" id="kitapOk" aria-hidden="true"></div></div>
 <div class="kitap-alt tab">${arapRakam(n)}</div>
 </div>`;
 }
@@ -89,6 +90,42 @@ el.querySelectorAll(".k-satir").forEach(s => { if (s.scrollWidth > s.clientWidth
 if (oran >= 1) break;
 k = k * oran * 0.99; el.style.setProperty("--kf", k.toFixed(2) + "px");
 }
+if (kitapVurgu.no != null) kitapVurgu(kitapVurgu.no);
+kitapOk.son = "";
+}
+function kitapVurgu(no) {
+const el = $("kitapSatirlar"); if (!el) return;
+el.querySelectorAll(".k-vurgu").forEach(v => v.remove());
+kitapVurgu.no = no;
+if (no == null) return;
+const kr = el.getBoundingClientRect();
+el.querySelectorAll(".k-satir").forEach(s => {
+const k = s.querySelectorAll(`.kk[data-ayet="${no}"]`); if (!k.length) return;
+let sol = 1e9, sag = -1e9;
+k.forEach(w => { const r = w.getBoundingClientRect(); sol = Math.min(sol, r.left); sag = Math.max(sag, r.right); });
+const v = document.createElement("div"); v.className = "k-vurgu";
+v.style.cssText = `top:${s.offsetTop}px;height:${s.offsetHeight}px;left:${(sol - kr.left - 3).toFixed(1)}px;width:${(sag - sol + 6).toFixed(1)}px`;
+el.insertBefore(v, el.firstChild);
+});
+}
+function kitapOk(no, p) {
+const ok = $("kitapOk"), el = $("kitapSatirlar"); if (!ok || !el) return;
+if (no == null || p == null) { ok.classList.add("gizli"); kitapOk.son = ""; return; }
+const kelimeler = [...el.querySelectorAll(`.kk[data-ayet="${no}"][data-w]`)];
+if (!kelimeler.length) { ok.classList.add("gizli"); return; }
+let w;
+if (typeof p === "number") w = kelimeler.find(k => +k.dataset.w === p) || kelimeler[kelimeler.length - 1];
+else {
+const gen = kelimeler.map(k => k.getBoundingClientRect().width), top = gen.reduce((a, b) => a + b, 0);
+let t = 0, hedef = Math.min(0.999, Math.max(0, p.oran)) * top; w = kelimeler[kelimeler.length - 1];
+for (let i = 0; i < kelimeler.length; i++) { t += gen[i]; if (t >= hedef) { w = kelimeler[i]; break; } }
+}
+const anahtar = no + ":" + w.dataset.w + ":" + el.clientWidth;
+if (kitapOk.son === anahtar) return;
+kitapOk.son = anahtar;
+const kr = el.getBoundingClientRect(), r = w.getBoundingClientRect(), s = w.parentElement;
+ok.style.transform = `translate(${(r.left + r.width / 2 - kr.left).toFixed(1)}px, ${(s.offsetTop - 2).toFixed(1)}px)`;
+ok.classList.remove("gizli");
 }
 const KITAP_GOZ = typeof ResizeObserver !== "undefined" ? new ResizeObserver(g => { const w = Math.round(g[0].contentRect.width); if (w === KITAP_GOZ.w) return; KITAP_GOZ.w = w; clearTimeout(kitapSigdir.z); kitapSigdir.z = setTimeout(kitapSigdir, 60); }) : null;
 function kitapIzle() { const el = $("kitapSatirlar"); if (KITAP_GOZ && el) { KITAP_GOZ.disconnect(); KITAP_GOZ.observe(el); } }

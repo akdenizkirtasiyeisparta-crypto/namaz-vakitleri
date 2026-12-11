@@ -1,12 +1,12 @@
 const HIZLI = [
-["Kur'an", "kuran", "#E4F1EC", "#11694F", "kuran"],
 ["Kıble", "kible", "#E3EEF9", "#1E5AA8", "kible"],
 ["Zikirmatik", "zikir", "#E8F5EE", "#0F6E56", "zikir"],
-["Çetele", "cetele", "#FDF1E2", "#B86A12", "cetele"],
+["İmsakiye", "takvim", "#FDF1E2", "#B86A12", "imsakiye"],
 ["Dini Günler", "ay", "#F1ECFA", "#5B3FA8", "dini"],
 ["Esmaül Hüsna", "esma", "#FBEFD3", "#8A6A2F", "esma"],
 ["Sözler", "kitap", "#E8F2F2", "#2E5E6B", "sozler"],
 ["Paylaş", "paylas", "#FCEBEB", "#A32D2D", ""],
+["Ayarlar", "ayar", "#EEEEEE", "#444444", "ayarlar"],
 ];
 function kerahatAraliklari(d, s) {
 const g = zaman(d, s[1]), o = zaman(d, s[2]), a = zaman(d, s[4]);
@@ -34,7 +34,12 @@ let x = `<header class="ust">
 <div class="sayac-metin"><div class="bas">Sıradaki vakit: <b id="siradaki"></b></div>
 <div class="sn tab" id="sn">--:--:--</div><div class="yazi" id="kalanYazi"></div></div></div>
 <div class="cipler tab">${s.map((t, i) => `<div class="cip ${i === vd.akt ? "akt" : ""}"><span>${AD[i]}</span><b>${t}</b></div>`).join("")}</div>
+${this.ceteleSatiri(simdi, vd)}
 <div class="kaynak">${esc(DURUM.kaynak)}</div>${CAMI_SILUET}</header>`;
+const son = typeof KAYAR !== "undefined" && KAYAR.son;
+x += `<button class="kuran-serit" data-git="kuran"><span class="ks-ik" aria-hidden="true">${ikon("kuran", "#E8C46A", 26)}</span>
+<span class="ks-yazi"><b>Kur'an-ı Kerim</b><small>${son && son.sayfa ? `Kaldığın yer: ${esc(sureAdi(son.s))} ${son.a}. ayet` : "Oku • Dinle • Meal • Kitap sayfası"}</small></span>
+<span class="ks-ok" aria-hidden="true">›</span></button>`;
 x += BILDIRIM.oneriKarti() || PWA.oneriKarti();
 const ker = kerahatAraliklari(simdi, s).find(([a, c]) => simdi >= a && simdi < c);
 if (ker) x += `<section class="kart uyari-kart"><b>Kerahat vakti</b> (${ker[2].toLocaleLowerCase("tr")}): ${ss(ker[0])}–${ss(ker[1])}. Bu sürede namaz kılınmaz.</section>`;
@@ -72,8 +77,23 @@ t += `<tr class="${i ? "" : "bugun"}"><td class="${cuma ? "cuma" : ""}">${GUN_KI
 x += kart("Bu hafta", `<table class="vtablo tab">${t}</table><div style="text-align:right;margin-top:8px"><button class="bag" data-git="imsakiye">Aylık imsakiye ›</button></div>`);
 return x;
 },
+ceteleSatiri(simdi, vd) {
+if (typeof SAYFA.cetele === "undefined") return "";
+const c = SAYFA.cetele; if (!c.v) c.yukle();
+const l = c.durum(simdi), esle = [0, -1, 1, 2, 3, 4];
+return `<div class="cetele-hizli">${esle.map((ci, i) => ci < 0 ? "<span></span>"
+: `<button class="ch-dug${l[ci] ? " kilindi" : ""}" data-chiz="${ci}" aria-pressed="${!!l[ci]}" aria-label="${CETELE_AD[ci]} namazını ${l[ci] ? "kılınmadı yap" : "kıldım olarak işaretle"}">${l[ci] ? "✓" : ""}</button>`).join("")}</div>
+<div class="ch-alt"><span>${l.slice(0, 5).reduce((a, b) => a + b, 0)}/5 kılındı • kıldığın vaktin altına dokun</span><button class="ch-bag" data-git="cetele">Çetele ›</button></div>`;
+},
 sonra() {
 this.saniye();
+document.querySelectorAll("[data-chiz]").forEach(b => b.onclick = () => {
+const c = SAYFA.cetele, k = anahtar(new Date()), i = +b.dataset.chiz, l = (c.v.g[k] || [0, 0, 0, 0, 0, 0]).slice();
+l[i] = l[i] ? 0 : 1; c.v.g[k] = l; c.kaydet();
+try { if (navigator.vibrate) navigator.vibrate(l[i] ? 25 : 10); } catch (e) { }
+if (l[i]) bildir(`${CETELE_AD[i]} namazı kılındı olarak işaretlendi`);
+YONLENDIR.yenile();
+});
 PWA.oneriBagla();
 BILDIRIM.oneriBagla();
 const k = document.querySelector("[data-konum]"); if (k) k.onclick = () => konumPenceresi(true);
