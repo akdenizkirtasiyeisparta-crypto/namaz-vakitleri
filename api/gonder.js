@@ -14,6 +14,7 @@ const { DINI, SOZ } = require("../lib/veri");
 
 const AD = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"];
 const PENCERE = 3;   // dakika
+const GERI = [10, 5, 1];  // geri sayım bildirimleri (ezandan kaç dakika önce)
 const baslikHarf = s => s.toLocaleLowerCase("tr").replace(/(^|\s)\S/g, c => c.toLocaleUpperCase("tr"));
 const dakika = s => { const [h, m] = s.split(":"); return +h * 60 + +m; };
 
@@ -57,9 +58,18 @@ module.exports = async (req, res) => {
 
       for (let v = 0; v < 6; v++) {
         if (!a.vakitler[v]) continue;
-        const t = dakika(s[v]);
-        if (su >= t && su < t + PENCERE) isler.push([parca[j], a, `gnd:${parca[j]}:${tarih}:${v}:v`, vakitMesaji(v, s[v], yer, y, m, d)]);
-        if (a.once > 0 && t - a.once >= 0 && su >= t - a.once && su < t - a.once + PENCERE)
+        const t = dakika(s[v]), ezan = Date.UTC(y, m - 1, d, Math.floor(t / 60), t % 60) - a.tz * 6e4;
+        if (su >= t && su < t + PENCERE) isler.push([parca[j], a, `gnd:${parca[j]}:${tarih}:${v}:v`, { ...vakitMesaji(v, s[v], yer, y, m, d), zaman: ezan }]);
+        /* Geri sayım: 10, 5 ve 1 dk kala aynı bildirim güncellenir; vakit girince vakit bildirimi onun yerini alır */
+        if (a.geri) for (const dk of GERI) {
+          const z = t - dk;
+          if (z >= 0 && su >= z && su < z + PENCERE && su < t)
+            isler.push([parca[j], a, `gnd:${parca[j]}:${tarih}:${v}:g${dk}`, {
+              baslik: `⏳ ${AD[v]} ezanına ${dk === 1 ? "1 dakikadan az" : dk + " dakika"} kaldı`,
+              govde: `${yer}: ${AD[v]} ${s[v]}${dk === 1 ? " • Hazırlanın, vakit giriyor." : ""}`, etiket: "vakit-" + v, zaman: ezan,
+            }]);
+        }
+        if (!a.geri && a.once > 0 && t - a.once >= 0 && su >= t - a.once && su < t - a.once + PENCERE)
           isler.push([parca[j], a, `gnd:${parca[j]}:${tarih}:${v}:h`, { baslik: `${AD[v]} vaktine ${a.once} dakika`, govde: `${yer}: ${AD[v]} ${s[v]}`, etiket: "hatirlatma-" + v }]);
       }
       if (a.kandil && su >= 9 * 60 && su < 9 * 60 + PENCERE) {
