@@ -332,3 +332,14 @@ body.okuyucu-acik .kitap{margin:2px auto;padding:.25rem .3rem .2rem;outline-offs
 .ay-sat b{flex:1;font-weight:600;font-size:.95rem;color:#1f1f1f;min-width:0}
 .ay-sat i{font-style:normal;color:#8a8a8a;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
 .ay-sat em{font-style:normal;color:#bbb;font-size:1.2rem;line-height:1}
+.pay-ust{background:rgba(255,255,255,.12);border:0;border-radius:12px;width:34px;height:34px;display:grid;place-items:center;margin-left:6px;cursor:pointer;flex:none}
+.kisa{margin:.65rem .75rem 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kisa button{border:0;font:inherit;cursor:pointer;color:#2B2B2B}
+.kisa .ikr{display:block;flex:none}
+.kisa .kb2{display:flex;align-items:center;gap:8px;border-radius:18px;padding:10px;text-align:left;font-size:.95rem;font-weight:800;background:linear-gradient(150deg,#fff,var(--a));box-shadow:0 1px 4px rgba(0,0,0,.07);min-width:0}
+.kisa .kb2 span{min-width:0}
+.kisa .kb2 small{display:block;font-size:.7rem;font-weight:500;color:#555;margin-top:2px}
+.kisa .kk{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#fff;border-radius:16px;padding:8px 2px 6px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.kisa .kk button{background:none;padding:0;font-size:min(.64rem,2.8vw);font-weight:600;line-height:1.15}
+.kisa .kk .ikr{margin:0 auto 3px}
+.kisa button:active{transform:scale(.95)}

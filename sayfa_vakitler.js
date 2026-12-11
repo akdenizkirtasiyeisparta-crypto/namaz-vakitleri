@@ -1,16 +1,6 @@
-const HIZLI = [
-["Kıble", "kible", "#E3EEF9", "#1E5AA8", "kible"],
-["Zikirmatik", "zikir", "#E8F5EE", "#0F6E56", "zikir"],
-["İmsakiye", "imsakiye", "#FDF1E2", "#B86A12", "imsakiye"],
-["Dini Günler", "dini", "#F1ECFA", "#5B3FA8", "dini"],
-["Dualar", "dualar", "#FFF4E0", "#A0621A", "dualar"],
-["Camiler", "camiler", "#E6F0EC", "#1D6B4F", "camiler"],
-["Hatim", "hatim", "#EAF4E4", "#3F7A2A", "hatim"],
-["Ramazan", "ramazan", "#EDEBFA", "#3D3A8C", "ramazan"],
-["Esmaül Hüsna", "esma", "#FBEFD3", "#8A6A2F", "esma"],
-["Sözler", "sozler", "#E8F2F2", "#2E5E6B", "sozler"],
-["Paylaş", "paylas", "#FCEBEB", "#A32D2D", ""],
-["Ayarlar", "ayar", "#EEEEEE", "#444444", "ayarlar"],
+const KISA_KUCUK = [
+["Zikirmatik", "zikir", "zikir"], ["Camiler", "camiler", "camiler"], ["Ramazan", "ramazan", "ramazan"],
+["Dini Günler", "dini", "dini"], ["Esma", "esma", "esma"], ["Sözler", "sozler", "sozler"],
 ];
 function kerahatAraliklari(d, s) {
 const g = zaman(d, s[1]), o = zaman(d, s[2]), a = zaman(d, s[4]);
@@ -32,7 +22,7 @@ this.durum = anahtar(simdi) + "|" + vd.akt;
 const h = hicri(simdi);
 let x = `<header class="ust">
 <div class="r"><button class="yer" data-konum aria-label="Konumu değiştir">${ikon("konum", "#fff", 20)} <span>${esc(DURUM.yer.ad)}</span> ▾</button>
-<div class="tarih">${uzunTarih(simdi)}</div></div>
+<div class="tarih">${uzunTarih(simdi)}</div><button class="pay-ust" data-paylas aria-label="Vakitleri paylaş">${renkliIkon("paylas", "#E8C46A", "transparent", 20)}</button></div>
 <div class="tarih">${esc(h.metin)} • ${rumi(simdi)}</div>
 <div class="sayac"><span class="buyuk-logo" id="ustLogo" role="img" aria-label="Vakit halkası: ${AD[vd.akt]} vakti">${logoSvg(vd.akt, logoDurumu(simdi).oran, 100, true, false, true)}</span>
 <div class="sayac-metin"><div class="bas">Sıradaki vakit: <b id="siradaki"></b></div>
@@ -40,6 +30,10 @@ let x = `<header class="ust">
 <div class="cipler tab">${s.map((t, i) => `<div class="cip ${i === vd.akt ? "akt" : ""}"><span>${AD[i]}</span><b>${t}</b></div>`).join("")}</div>
 ${this.ceteleSatiri(simdi, vd)}
 <div class="kaynak">${esc(DURUM.kaynak)}</div>${CAMI_SILUET}</header>`;
+const hv = typeof HATIM !== "undefined" ? HATIM.veri() : null;
+x += `<div class="kisa"><button class="kb2" data-git="dualar" style="--a:#FFF0D6">${ikonResim("dualar", 46)}<span>Dualar<small>Namaz sonrası tesbihat</small></span></button>
+<button class="kb2" data-git="hatim" style="--a:#E3F3DC">${ikonResim("hatim", 46)}<span>Hatim<small>${hv ? `Bugün ${HATIM.bugun()}/${hv.hedef} sayfa` : "Hatim takibi"}</small></span></button>
+<div class="kk">${KISA_KUCUK.map(([a, ik, git]) => `<button data-git="${git}">${ikonResim(ik, 30)}<span>${a}</span></button>`).join("")}</div></div>`;
 const son = typeof KAYAR !== "undefined" && KAYAR.son;
 x += `<button class="kuran-serit" data-git="kuran"><span class="ks-ik" aria-hidden="true">${ikon("kuran", "#E8C46A", 26)}</span>
 <span class="ks-yazi"><b>Kur'an-ı Kerim</b><small>${son && son.sayfa ? `Kaldığın yer: ${esc(sureAdi(son.s))} ${son.a}. ayet` : "Oku • Dinle • Meal • Kitap sayfası"}</small></span>
@@ -56,8 +50,6 @@ x += `<section class="kart ozel" data-git="dini"><div style="min-width:0"><div c
 <div class="ad">${esc(oz.ad)}</div><div class="kucukyazi">${esc([...ayni, kisaTarih(oz.tarih)].join(" • "))}</div></div>
 <div class="gunkutu"><b>${gun}</b>gün</div></section>`;
 }
-x += kart("", `<div class="hizli">${HIZLI.map(([a, ik, z, r, git]) =>
-`<button ${git ? `data-git="${git}"` : 'data-paylas'}><span class="ik" style="--z:${z};--r:${r}">${renkliIkon(ik, r, "#fff", 30)}</span>${a}</button>`).join("")}</div>`);
 const soz = sozSec(simdi, vd.akt);
 x += kart(`Vaktin sözü • ${TUR_ADI[soz.tur]}`, `<blockquote class="soz">“${esc(soz.metin)}”</blockquote>
 <div class="r"><span class="kucukyazi">— ${esc(soz.kaynak)}</span><button class="bag" data-sozpaylas>Paylaş ›</button></div>`);
