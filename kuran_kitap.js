@@ -124,7 +124,9 @@ const anahtar = no + ":" + w.dataset.w + ":" + el.clientWidth;
 if (kitapOk.son === anahtar) return;
 kitapOk.son = anahtar;
 const kr = el.getBoundingClientRect(), r = w.getBoundingClientRect(), s = w.parentElement;
-ok.style.transform = `translate(${(r.left + r.width / 2 - kr.left).toFixed(1)}px, ${(s.offsetTop - 2).toFixed(1)}px)`;
+const alt = Math.min(r.bottom - kr.top + 1, s.offsetTop + s.offsetHeight - 3);
+ok.style.width = Math.max(8, r.width - 2).toFixed(1) + "px";
+ok.style.transform = `translate(${(r.left - kr.left + 1).toFixed(1)}px, ${alt.toFixed(1)}px)`;
 ok.classList.remove("gizli");
 }
 const KITAP_GOZ = typeof ResizeObserver !== "undefined" ? new ResizeObserver(g => { const w = Math.round(g[0].contentRect.width); if (w === KITAP_GOZ.w) return; KITAP_GOZ.w = w; clearTimeout(kitapSigdir.z); kitapSigdir.z = setTimeout(kitapSigdir, 60); }) : null;

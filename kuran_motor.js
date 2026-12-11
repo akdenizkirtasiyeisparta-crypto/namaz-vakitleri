@@ -129,7 +129,7 @@ okGuncelle() {
 if (typeof kitapOk !== "function") return;
 const x = this.simdiki;
 if (!x || x.tur !== "ar") { kitapOk(null); return; }
-const ms = this.ses.currentTime * 1000;
+const ms = this.ses.currentTime * 1000 + 90;
 let p = null;
 if (x.seg && x.seg.length) { p = x.seg[0][0]; for (const s of x.seg) { if (ms >= s[1]) p = s[0]; else break; } }
 else if (this.ses.duration > 0) p = { oran: this.ses.currentTime / this.ses.duration };

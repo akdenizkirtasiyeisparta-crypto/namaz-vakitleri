@@ -235,8 +235,8 @@ body.calar-acik .tost{bottom:calc(9.5rem + env(safe-area-inset-bottom))}
 .kitap-satirlar{position:relative;isolation:isolate}
 .kitap-satirlar .kk.okunan{background:transparent}
 .k-vurgu{position:absolute;z-index:-1;background:rgba(240,200,80,.55);border-radius:6px;pointer-events:none}
-.kitap-ok{position:absolute;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none;transition:transform .18s ease-out}
-.kitap-ok::before{content:"";position:absolute;left:calc(var(--kf) * -.26);top:calc(var(--kf) * -.42);border-left:calc(var(--kf) * .26) solid transparent;border-right:calc(var(--kf) * .26) solid transparent;border-top:calc(var(--kf) * .4) solid #D7261E;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.kitap-ok{position:absolute;left:0;top:0;width:20px;height:0;z-index:2;pointer-events:none}
+.kitap-ok::before{content:"";position:absolute;left:0;right:0;top:0;height:max(3px,calc(var(--kf) * .13));border-radius:3px;background:#D7261E;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .cetele-hizli{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:5px}
 .ch-dug{justify-self:center;width:min(40px,100%);height:30px;border-radius:9px;border:1.5px dashed rgba(232,196,106,.7);background:rgba(255,255,255,.06);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;display:grid;place-items:center}
 .ch-dug::after{content:"";width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(232,196,106,.8)}
