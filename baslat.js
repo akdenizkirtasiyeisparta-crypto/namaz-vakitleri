@@ -4,5 +4,6 @@ YONLENDIR.aktif = hashSayfa();
 YONLENDIR.goster(YONLENDIR.aktif);
 if (DURUM.yer) { yerAyarla.ilk = true; yerAyarla(DURUM.yer); }
 PWA.faviconGuncelle();
+konumTazele();
 setInterval(() => YONLENDIR.saniye(), 1000);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && DURUM.yer) konumPenceresi(false); });

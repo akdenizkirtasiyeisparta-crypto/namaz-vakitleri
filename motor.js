@@ -175,6 +175,21 @@ if (typeof PWA !== "undefined") PWA.faviconGuncelle();
 if (typeof BILDIRIM !== "undefined" && !yerAyarla.ilk) BILDIRIM.guncelle(false).catch(() => { });
 yerAyarla.ilk = false;
 }
+function konumGuncelle(p) {
+const y = DURUM.yer; if (!y || !y.gps) return false;
+const lat = p.coords.latitude, lng = p.coords.longitude, metre = mesafe(y.lat, y.lng, lat, lng) * 1000;
+if (metre < 15) return false;
+const [il, km] = enYakinIl(lat, lng);
+const yeni = { lat, lng, il: il[0], ad: km < 40 ? baslik(il[0]) : "Konumunuz", gps: true, dogruluk: Math.round(p.coords.accuracy) };
+if (yeni.il !== y.il || yeni.ad !== y.ad) { yerAyarla(yeni); return true; }
+DURUM.yer = yeni; sakla("yer", yeni);
+if (typeof BILDIRIM !== "undefined" && metre > 1000) BILDIRIM.guncelle(false).catch(() => { });
+return true;
+}
+function konumTazele() {
+if (!DURUM.yer || !DURUM.yer.gps || !navigator.geolocation) return;
+navigator.geolocation.getCurrentPosition(p => { if (konumGuncelle(p)) YONLENDIR.yenile(); }, () => { }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+}
 function konumPenceresi(ac) {
 const p = $("konumPencere");
 p.classList.toggle("gizli", !ac);
