@@ -2,6 +2,7 @@ document.querySelectorAll("nav.alt .nik").forEach(s => { s.innerHTML = ikon(s.da
 konumKur();
 YONLENDIR.aktif = hashSayfa();
 YONLENDIR.goster(YONLENDIR.aktif);
+kuranCalarBagla();
 if (DURUM.yer) { yerAyarla.ilk = true; yerAyarla(DURUM.yer); }
 PWA.faviconGuncelle();
 konumTazele();

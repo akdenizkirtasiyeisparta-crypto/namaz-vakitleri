@@ -1,4 +1,5 @@
 const HIZLI = [
+["Kur'an", "kuran", "#E4F1EC", "#11694F", "kuran"],
 ["Kıble", "kible", "#E3EEF9", "#1E5AA8", "kible"],
 ["Zikirmatik", "zikir", "#E8F5EE", "#0F6E56", "zikir"],
 ["İmsakiye", "takvim", "#FDF1E2", "#B86A12", "imsakiye"],
@@ -6,7 +7,6 @@ const HIZLI = [
 ["Esmaül Hüsna", "esma", "#FBEFD3", "#8A6A2F", "esma"],
 ["Sözler", "kitap", "#E8F2F2", "#2E5E6B", "sozler"],
 ["Paylaş", "paylas", "#FCEBEB", "#A32D2D", ""],
-["Ayarlar", "ayar", "#EEEEEE", "#444444", "ayarlar"],
 ];
 function kerahatAraliklari(d, s) {
 const g = zaman(d, s[1]), o = zaman(d, s[2]), a = zaman(d, s[4]);

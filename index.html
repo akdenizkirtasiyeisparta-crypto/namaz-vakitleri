@@ -38,6 +38,14 @@
   <button data-git="takvim"><span class="nik" data-ikon="yaprak"></span>Takvim</button>
   <button data-git="ayarlar"><span class="nik" data-ikon="ayar"></span>Ayarlar</button>
 </nav>
+<div class="kcalar gizli" id="kuranCalar" role="region" aria-label="Kur'an dinleme">
+  <button class="kc-bilgi" id="kcBilgi" aria-label="Okunan sayfayı aç"><b id="kcBaslik"></b><span id="kcAlt"></span></button>
+  <button class="kc-dug" id="kcGeri" aria-label="Önceki ayet"></button>
+  <button class="kc-dug kc-ana" id="kcOynat" aria-label="Oynat"></button>
+  <button class="kc-dug" id="kcIleri" aria-label="Sonraki ayet"></button>
+  <button class="kc-hiz tab" id="kcHiz" aria-label="Okuma hızı">1×</button>
+  <button class="kc-dug kc-kapat" id="kcKapat" aria-label="Dinlemeyi kapat"></button>
+</div>
 <div class="tost" id="tost" role="status"></div>
 
 <noscript><p style="padding:20px">Bu sayfanın çalışması için JavaScript açık olmalı.</p></noscript>
@@ -51,6 +59,10 @@
 <script src="sayfa_esma.js"></script>
 <script src="sayfa_sozler.js"></script>
 <script src="sayfa_ayarlar.js"></script>
+<script src="kuran_veri.js"></script>
+<script src="kuran_motor.js"></script>
+<script src="sayfa_kuran.js"></script>
+<script src="sayfa_okuyucu.js"></script>
 <script src="pwa.js"></script>
 <script src="bildirim.js"></script>
 <script src="baslat.js"></script>
