@@ -1,4 +1,4 @@
-:root{--lac:#152447;--lacK:#0C1733;--alt:#E8C46A;--altK:#8A6A2F;--krem:#F3EFE6;--kk:#F6F3EC;--yazi:#1E1E1E;--sol:#5F5F5F;--yes:#0F6E56;--kir:#B3261E;--tur:#B86A12;color-scheme:light}
+:root{--lac:#152447;--lacK:#0C1733;--alt:#E8C46A;--altK:#8A6A2F;--krem:#F3EFE6;--kk:#F6F3EC;--yazi:#1E1E1E;--sol:#5F5F5F;--yes:#0F6E56;--kir:#B3261E;--tur:#B86A12;color-scheme:only light}
 @supports (font:-apple-system-body){html{font:-apple-system-body}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--krem);color:var(--yazi)}
