@@ -199,7 +199,7 @@ nav.alt button.orta{color:var(--lac)}
 .ap-dug{display:flex;flex-wrap:wrap;gap:6px;margin-top:.8rem}
 .ayar-blok{margin-top:.8rem}
 .ayar-blok .kb{display:block}
-.kcalar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(68px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 12px));background:var(--lac);color:#fff;border-radius:16px;display:flex;align-items:center;gap:2px;padding:6px 6px 6px 12px;z-index:11;box-shadow:0 6px 18px rgba(12,23,51,.35)}
+.kcalar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 12px));background:var(--lac);color:#fff;border-radius:16px;display:flex;align-items:center;gap:2px;padding:6px 6px 6px 12px;z-index:11;box-shadow:0 6px 18px rgba(12,23,51,.35)}
 .kc-bilgi{flex:1;min-width:0;background:none;border:0;color:#fff;text-align:left;cursor:pointer;padding:2px 0}
 .kc-bilgi b{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kc-bilgi span{display:block;font-size:.72rem;color:var(--alt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -207,8 +207,8 @@ nav.alt button.orta{color:var(--lac)}
 .kc-ana{width:46px;height:46px;border-radius:50%;background:var(--alt);color:var(--lac)}
 .kc-hiz{flex:none;min-width:42px;height:34px;border-radius:10px;border:1.5px solid rgba(232,196,106,.6);background:none;color:var(--alt);font-weight:700;font-size:.8rem;cursor:pointer}
 .kc-kapat{width:34px;color:#d3d9ea}
-body.calar-acik .kap{padding-bottom:calc(10.5rem + env(safe-area-inset-bottom))}
-body.calar-acik .tost{bottom:calc(9.5rem + env(safe-area-inset-bottom))}
+body.calar-acik .kap{padding-bottom:calc(12rem + env(safe-area-inset-bottom))}
+body.calar-acik .tost{bottom:calc(11rem + env(safe-area-inset-bottom))}
 @media (max-width:370px){.kcalar{padding-left:8px}.kc-dug{width:34px}.kc-hiz{min-width:36px}}
 .kitap-kap{padding:.35rem;background:#F6EEDB;border:0;box-shadow:0 2px 8px rgba(80,60,20,.18)}
 .kitap{background:#FFFDF4;border:2px solid #C9A24A;outline:1px solid #C9A24A;outline-offset:3px;border-radius:6px;margin:4px;padding:.35rem .5rem .3rem}
@@ -312,3 +312,9 @@ body.okuyucu-acik .kitap{margin:2px;padding:.25rem .3rem .2rem;outline-offset:2p
 .gunun-ayeti{border-left:4px solid #C9A24A}
 .ga-ar{font-family:var(--kfont);font-size:1.45rem;line-height:2;text-align:right;direction:rtl;margin:.2rem 0;color:#1b1b1b}
 .ga-meal{margin:.2rem 0 .5rem;line-height:1.5}
+.meal-gorunum .ayetblok{padding:.4rem .3rem .5rem}
+.meal-gorunum .arapca{font-size:calc(var(--kboy,28px) * .82);line-height:1.85;margin:0 0 .2rem}
+.meal-gorunum .okunus{font-size:.88rem;margin:0 0 .25rem}
+.meal-gorunum .meal{font-size:.93rem;line-height:1.42}
+.meal-gorunum .ayet-ust{min-height:0}
+.meal-gorunum .ayet-dinle{width:30px;height:30px;font-size:.8rem}

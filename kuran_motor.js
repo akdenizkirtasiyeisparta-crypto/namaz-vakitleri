@@ -250,7 +250,7 @@ const hepsi = document.querySelectorAll(x.besmele ? `[data-besmele="${x.s}"]` : 
 if (e) {
 hepsi.forEach(k => k.classList.add("okunan"));
 const r = e.getBoundingClientRect(), alt = window.innerHeight - 150;
-if (r.top < 70 || r.bottom > alt) e.scrollIntoView({ block: "center", behavior: "smooth" });
+if (r.top < 70 || r.bottom > alt) window.scrollTo({ top: Math.max(0, r.top + window.scrollY - 86), behavior: "smooth" });
 }
 }
 if (typeof SAYFA !== "undefined" && SAYFA.okuyucu && YONLENDIR.aktif === "okuyucu") SAYFA.okuyucu.takip();
