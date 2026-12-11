@@ -346,3 +346,6 @@ body.okuyucu-acik .kitap{margin:2px auto;padding:.25rem .3rem .2rem;outline-offs
 .gunun-ayeti.ga-caliyor .ga-ar{color:#0E5C46}
 .ga-onizle{margin:.6rem 0;text-align:center;min-height:80px}
 .ga-onizle img{width:100%;max-width:340px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:block;margin:0 auto}
+.ok-sekli{grid-column:1/-1;display:flex;align-items:center;gap:6px;width:100%;flex-wrap:nowrap}
+.ok-sekli span{font-size:.8rem;font-weight:700;color:#6b6b6b;flex:none}
+.ok-sekli .secim{flex:1 1 auto;padding:.35rem .45rem;font-size:.8rem;min-height:36px;white-space:nowrap}

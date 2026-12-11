@@ -23,6 +23,7 @@ return `<div class="ust kucuk"><div class="r">
 <section class="kart kuran-arac">
 <div class="cipsec" role="group" aria-label="Görünüm">${gorunumler.map(([k, ad]) => `<button class="secim${KAYAR.gorunum === k ? " on" : ""}" data-gorunum="${k}">${ad}</button>`).join("")}</div>
 ${kitap ? '<span class="kucukyazi" style="align-self:center">Sayfayı kaydırarak çevirin</span>' : '<div class="r" style="gap:6px"><button class="secim" id="okKucult" aria-label="Yazıyı küçült">A−</button><button class="secim" id="okBuyut" aria-label="Yazıyı büyüt">A+</button></div>'}
+<div class="ok-sekli" role="group" aria-label="Okuma şekli"><span>Dinle:</span>${[["ar", "Arapça"], ["artr", "Arapça + Meal"], ["tr", "Meal"]].map(([k, ad]) => `<button class="secim${KAYAR.okuma === k ? " on" : ""}" data-okuma="${k}">${ad}</button>`).join("")}</div>
 <button class="dug genis" id="okDinle">▶ Bu sayfayı dinle</button>
 </section>
 <section class="mushaf${kitap ? " kitap-kap" : " meal-gorunum"}" id="mushaf" style="--kboy:${KAYAR.boy}px" aria-live="off">
@@ -220,6 +221,12 @@ $("okSonraki").onclick = () => git(1);
 $("okAyar").onclick = () => this.ayarPencere();
 if ($("okKucult")) { $("okKucult").onclick = () => this.boyAyarla(-2); $("okBuyut").onclick = () => this.boyAyarla(2); }
 $("okDinle").onclick = () => { this.oto = true; KCALAR.baslat(this.sayfa, null); };
+document.querySelectorAll("[data-okuma]").forEach(b => {
+b.onclick = () => {
+KAYAR.okuma = b.dataset.okuma; kayarSakla(); KCALAR.yenidenKur();
+document.querySelectorAll("[data-okuma]").forEach(x => x.classList.toggle("on", x === b));
+};
+});
 document.querySelectorAll("[data-gorunum]").forEach(b => { b.onclick = () => this.gorunumAyarla(b.dataset.gorunum); });
 const m = $("mushaf");
 m.onclick = e => {
