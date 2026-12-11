@@ -81,6 +81,7 @@ hucre += `<button class="oc-gun ${s === 1 ? "tuttu" : s === 2 ? "kaza" : ""}${an
 }
 x += kart(`Oruç çetelesi • ${tutulan}/${r.toplam}`, `<div class="oc-izgara">${hucre}</div>
 <div class="kucukyazi" style="margin-top:8px">Güne dokunun: bir kez <b style="color:var(--tur)">tuttum</b>, iki kez <b style="color:#B3261E">tutamadım</b> (kazaya yazılır), üç kez boş.</div>`);
+x += `<button class="kuran-serit" data-git="zekat"><span class="ks-ik" aria-hidden="true" style="font-size:1.3rem">💰</span><span class="ks-yazi"><b>Zekât ve fitre hesapla</b><small>Fitre ${FITRE.tutar} ₺ • güncel altın fiyatıyla zekât</small></span><span class="ks-ok" aria-hidden="true">›</span></button>`;
 x += kart("Kaza orucu", `<div class="r"><div class="kucukyazi">Tutulacak kaza orucu</div>
 <div class="r" style="gap:8px"><button class="secim" data-okaza="-1" aria-label="Azalt">−</button><b class="tab" style="font-size:1.4rem;min-width:2ch;text-align:center">${v.kaza}</b><button class="secim" data-okaza="1" aria-label="Artır">+</button></div></div>`);
 const a = typeof BILDIRIM !== "undefined" ? BILDIRIM.ayar() : null, acik = typeof BILDIRIM !== "undefined" && BILDIRIM.durum() === "acik";
