@@ -203,14 +203,15 @@ const uyar = m => { const u = $("konumUyari"); u.textContent = m; u.classList.to
 $("gpsDug").onclick = () => {
 if (!navigator.geolocation) { uyar("Bu tarayıcı konum desteklemiyor. Listeden il seçin."); return; }
 const d = $("gpsDug"); d.disabled = true; d.textContent = "Konum alınıyor…";
-navigator.geolocation.getCurrentPosition(p => {
-d.disabled = false; d.textContent = "📍 Konumumu kullan";
+const kullan = p => {
 const lat = p.coords.latitude, lng = p.coords.longitude, [il, km] = enYakinIl(lat, lng);
 yerAyarla({ lat, lng, il: il[0], ad: km < 40 ? baslik(il[0]) : "Konumunuz", gps: true, dogruluk: Math.round(p.coords.accuracy) });
-}, e => {
+};
+konumAl().then(p => { d.disabled = false; d.textContent = "📍 Konumumu kullan"; kullan(p); }, e => {
 d.disabled = false; d.textContent = "📍 Konumumu kullan";
-uyar(e.code === 1 ? "Konum izni verilmedi. Tarayıcı ayarlarından izin verin ya da listeden il seçin." : "Konum alınamadı. Açık alanda tekrar deneyin ya da il seçin.");
-}, { enableHighAccuracy: true, timeout: 20000, maximumAge: 600000 });
+uyar(e.code === 1 ? "Konum izni verilmedi. Açılan pencerede nasıl izin verileceği anlatılıyor; ya da listeden il seçin." : "Konum alınamadı. Tekrar deneyin ya da il seçin.");
+konumIzinPenceresi(e.code, kullan);
+});
 };
 $("ilSec").onchange = e => { const i = IL[+e.target.value]; if (i) yerAyarla({ lat: i[1], lng: i[2], il: i[0], ad: baslik(i[0]), gps: false }); };
 $("konumKapat").onclick = () => konumPenceresi(false);
@@ -233,7 +234,8 @@ const SAYFA = {};
 const SEKMELER = ["vakitler", "kible", "imsakiye", "takvim", "ayarlar"];
 const YONLENDIR = {
 aktif: "vakitler",
-git(ad) { if (!SAYFA[ad]) ad = "vakitler"; if (location.hash !== "#" + ad) history.pushState(null, "", "#" + ad); this.goster(ad); },
+git(ad) { if (!SAYFA[ad]) ad = "vakitler";
+if (ad === this.aktif && SAYFA[ad].cik) SAYFA[ad].cik(); if (location.hash !== "#" + ad) history.pushState(null, "", "#" + ad); this.goster(ad); },
 goster(ad) {
 if (this.aktif !== ad && SAYFA[this.aktif] && SAYFA[this.aktif].cik) SAYFA[this.aktif].cik();
 this.aktif = ad;

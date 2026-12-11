@@ -119,7 +119,7 @@ ${KIBLE.harita ? `<div class="r" style="margin-top:8px;gap:8px"><button class="s
 <div><span>Telefon yönü</span><b id="telefonYon">—</b></div>
 <div><span>Kâbe'ye</span><b>${Math.round(mesafe(y.lat, y.lng, KABE[0], KABE[1])).toLocaleString("tr")} km</b></div>
 </div>
-<div class="kucukyazi" style="margin-top:10px">${y.gps ? `Konumunuza göre hesaplandı (GPS${y.dogruluk ? ", ±" + y.dogruluk + " m" : ""}).` : `${esc(y.ad)} il merkezine göre (yaklaşık). Daha doğru sonuç için Ayarlar › Konumu değiştir › Konumumu kullan.`}</div></section>`
+<div class="kucukyazi" style="margin-top:10px">${y.gps ? `Konumunuza göre hesaplandı (GPS${y.dogruluk ? ", ±" + y.dogruluk + " m" : ""}).` : `${esc(y.ad)} il merkezine göre (yaklaşık). Bulunduğunuz yere göre tam kıble için konum izni verin.<div style="margin-top:8px"><button class="dug" id="kbGps">📍 Konumumu kullan</button></div>`}</div></section>`
 + kart("Doğru sonuç için", `<ol class="ipucu">
 <li><b>Telefonu düz tutun.</b> Masaya koyar gibi, ekran yukarı bakacak şekilde.</li>
 <li><b>Metalden uzak durun.</b> Mıknatıslı kılıf, demir masa ve elektronik cihazlar yönü şaşırtır.</li>
@@ -127,6 +127,13 @@ ${KIBLE.harita ? `<div class="r" style="margin-top:8px;gap:8px"><button class="s
 },
 sonra() {
 KIBLE.yok = false;
+const gps = $("kbGps");
+if (gps) gps.onclick = () => {
+gps.disabled = true; gps.textContent = "Konum alınıyor…";
+const kullan = p => { const lat = p.coords.latitude, lng = p.coords.longitude, [il, km] = enYakinIl(lat, lng);
+yerAyarla({ lat, lng, il: il[0], ad: km < 40 ? baslik(il[0]) : "Konumunuz", gps: true, dogruluk: Math.round(p.coords.accuracy) }); };
+konumAl().then(kullan, e => { gps.disabled = false; gps.textContent = "📍 Konumumu kullan"; konumIzinPenceresi(e.code, kullan); });
+};
 $("kibleHaritaDug").onclick = () => { KIBLE.harita = !KIBLE.harita; YONLENDIR.yenile(); };
 if (KIBLE.harita) kibleHaritaCiz($("kibleHarita")).then(h => {
 $("khYakin").onclick = () => h.setView([DURUM.yer.lat, DURUM.yer.lng], 17);

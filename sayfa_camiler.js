@@ -75,8 +75,8 @@ $("cmTarihi").onclick = () => { const t = $("tarihiCamiler"); if (t) t.scrollInt
 $("cmKonum").onclick = () => {
 if (!navigator.geolocation) return bildir("Bu cihaz konum vermiyor.");
 $("cmKonum").disabled = true; bildir("Konum alınıyor…");
-navigator.geolocation.getCurrentPosition(p => { this.konum = { lat: p.coords.latitude, lng: p.coords.longitude }; if (YONLENDIR.aktif === "camiler") YONLENDIR.yenile(); },
-() => { bildir("Konum alınamadı. Konum iznini kontrol edin."); const d = $("cmKonum"); if (d) d.disabled = false; }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+const kullan = p => { this.konum = { lat: p.coords.latitude, lng: p.coords.longitude }; if (YONLENDIR.aktif === "camiler") YONLENDIR.yenile(); };
+konumAl().then(kullan, e => { const d = $("cmKonum"); if (d) d.disabled = false; konumIzinPenceresi(e.code, kullan); });
 };
 $("icerik").onclick = e => {
 const r = e.target.closest("[data-yaricap]"); if (r) { this.yaricap = Number(r.dataset.yaricap); YONLENDIR.yenile(); return; }

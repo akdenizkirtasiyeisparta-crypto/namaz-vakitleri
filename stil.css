@@ -324,3 +324,11 @@ body.okuyucu-acik .kitap{margin:2px auto;padding:.25rem .3rem .2rem;outline-offs
 .tc-bos{height:90px;display:grid;place-items:center;background:#F6F0E0}
 .tc-ic{padding:.7rem .8rem .8rem}.tc-ic b{font-size:1.05rem;color:var(--lac)}.tc-ic small{display:block;color:#8A6A2F;font-size:.8rem}
 .tc-ic p{margin:.4rem 0 .5rem;font-size:.92rem;line-height:1.5;color:#2b2b2b}
+.ay-grup{margin:.9rem .75rem 0}.ay-gb{font-size:.7rem;font-weight:800;color:#8A6A2F;letter-spacing:.07em;margin:0 .4rem .4rem}
+.ay-liste{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.ay-sat{display:flex;align-items:center;gap:.7rem;width:100%;padding:.7rem .85rem;border:0;border-bottom:1px solid #F0EADB;background:#fff;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.ay-sat:last-child{border-bottom:0}.ay-sat:active{background:#F8F4EA}
+.ay-ik{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:1.15rem;flex:none}
+.ay-sat b{flex:1;font-weight:600;font-size:.95rem;color:#1f1f1f;min-width:0}
+.ay-sat i{font-style:normal;color:#8a8a8a;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.ay-sat em{font-style:normal;color:#bbb;font-size:1.2rem;line-height:1}
