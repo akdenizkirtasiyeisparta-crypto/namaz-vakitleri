@@ -39,6 +39,7 @@ const son = typeof KAYAR !== "undefined" && KAYAR.son;
 x += `<button class="kuran-serit" data-git="kuran"><span class="ks-ik" aria-hidden="true">${ikon("kuran", "#E8C46A", 26)}</span>
 <span class="ks-yazi"><b>Kur'an-ı Kerim</b><small>${son && son.sayfa ? `Kaldığın yer: ${esc(sureAdi(son.s))} ${son.a}. ayet` : "Oku • Dinle • Meal • Kitap sayfası"}</small></span>
 <span class="ks-ok" aria-hidden="true">›</span></button>`;
+x += `<button class="ogren-serit" data-git="ogren"><span class="os-ik" aria-hidden="true">🕌</span><span class="ks-yazi"><b>Namaz ve Abdest Öğren</b><small>Erkek ve kadın için resimli, adım adım</small></span><span class="ks-ok" aria-hidden="true">›</span></button>`;
 const rb = typeof ramazanBilgi === "function" ? ramazanBilgi(simdi) : null;
 if (rb && rb.durum === "icinde") x += ramazanKarti(simdi);
 x += GUNUN_AYETI.kart(simdi);

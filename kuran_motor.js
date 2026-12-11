@@ -269,6 +269,7 @@ $("kcHiz").textContent = String(KAYAR.hiz).replace(".", ",") + "×";
 const gaCal = !!(x && x.ga);
 document.querySelectorAll("[data-gaoku]").forEach(b => { b.textContent = gaCal ? "■ Durdur" : "▶ Oku"; });
 document.querySelectorAll(".gunun-ayeti").forEach(e => e.classList.toggle("ga-caliyor", gaCal));
+document.querySelectorAll("[data-odinle]").forEach(b => { b.textContent = x && x.ogren === b.dataset.odinle ? "■ Durdur" : "▶ Dinle (hafız)"; });
 document.querySelectorAll(".okunan").forEach(e => e.classList.remove("okunan"));
 if (typeof kitapVurgu === "function") kitapVurgu(x && !x.besmele ? x.no : null);
 if ((!x || x.besmele) && typeof kitapOk === "function") kitapOk(null);
