@@ -1,14 +1,14 @@
 const HIZLI = [
 ["Kıble", "kible", "#E3EEF9", "#1E5AA8", "kible"],
 ["Zikirmatik", "zikir", "#E8F5EE", "#0F6E56", "zikir"],
-["İmsakiye", "takvim", "#FDF1E2", "#B86A12", "imsakiye"],
-["Dini Günler", "ay", "#F1ECFA", "#5B3FA8", "dini"],
-["Dualar", "dua", "#FFF4E0", "#A0621A", "dualar"],
-["Camiler", "cami", "#E6F0EC", "#1D6B4F", "camiler"],
+["İmsakiye", "imsakiye", "#FDF1E2", "#B86A12", "imsakiye"],
+["Dini Günler", "dini", "#F1ECFA", "#5B3FA8", "dini"],
+["Dualar", "dualar", "#FFF4E0", "#A0621A", "dualar"],
+["Camiler", "camiler", "#E6F0EC", "#1D6B4F", "camiler"],
 ["Hatim", "hatim", "#EAF4E4", "#3F7A2A", "hatim"],
-["Ramazan", "hilal", "#EDEBFA", "#3D3A8C", "ramazan"],
+["Ramazan", "ramazan", "#EDEBFA", "#3D3A8C", "ramazan"],
 ["Esmaül Hüsna", "esma", "#FBEFD3", "#8A6A2F", "esma"],
-["Sözler", "kitap", "#E8F2F2", "#2E5E6B", "sozler"],
+["Sözler", "sozler", "#E8F2F2", "#2E5E6B", "sozler"],
 ["Paylaş", "paylas", "#FCEBEB", "#A32D2D", ""],
 ["Ayarlar", "ayar", "#EEEEEE", "#444444", "ayarlar"],
 ];
@@ -57,7 +57,7 @@ x += `<section class="kart ozel" data-git="dini"><div style="min-width:0"><div c
 <div class="gunkutu"><b>${gun}</b>gün</div></section>`;
 }
 x += kart("", `<div class="hizli">${HIZLI.map(([a, ik, z, r, git]) =>
-`<button ${git ? `data-git="${git}"` : 'data-paylas'}><span class="ik" style="background:${z}">${ikon(ik, r)}</span>${a}</button>`).join("")}</div>`);
+`<button ${git ? `data-git="${git}"` : 'data-paylas'}><span class="ik" style="--z:${z};--r:${r}">${renkliIkon(ik, r, "#fff", 30)}</span>${a}</button>`).join("")}</div>`);
 const soz = sozSec(simdi, vd.akt);
 x += kart(`Vaktin sözü • ${TUR_ADI[soz.tur]}`, `<blockquote class="soz">“${esc(soz.metin)}”</blockquote>
 <div class="r"><span class="kucukyazi">— ${esc(soz.kaynak)}</span><button class="bag" data-sozpaylas>Paylaş ›</button></div>`);

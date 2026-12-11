@@ -62,7 +62,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .onay{background:var(--kk);border-radius:12px;padding:.8rem;margin-top:.75rem;text-align:center}
 .hizli{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem .25rem;text-align:center}
 .hizli button{background:none;border:0;cursor:pointer;font-size:min(.74rem,3.2vw);color:#2B2B2B;padding:0;line-height:1.2}
-.hizli .ik{width:48px;height:48px;border-radius:14px;margin:0 auto .3rem;display:flex;align-items:center;justify-content:center}
+.hizli .ik{width:52px;height:52px;border-radius:16px;margin:0 auto .35rem;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(155deg,#fff 0%,var(--z) 55%,color-mix(in srgb,var(--z) 82%,var(--r)) 100%);
+border:1px solid color-mix(in srgb,var(--r) 18%,transparent);box-shadow:0 2px 6px color-mix(in srgb,var(--r) 18%,transparent),inset 0 1px 0 #fff;transition:transform .12s}
+.hizli button:active .ik{transform:scale(.92)}
 .yaprak-mini{display:flex;gap:12px;align-items:center;cursor:pointer;font-size:.8rem;line-height:1.5}
 .yaprak-kucuk{width:min(5.4rem,25vw);flex:none;text-align:center;border:1.5px solid #222;border-radius:6px;overflow:hidden;background:#fff}
 .yaprak-kucuk .ay{background:var(--kir);color:#fff;font-size:.68rem;padding:2px 0;letter-spacing:.06em}
