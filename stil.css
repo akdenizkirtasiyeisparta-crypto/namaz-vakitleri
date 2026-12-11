@@ -319,3 +319,8 @@ body.okuyucu-acik .kitap{margin:2px auto;padding:.25rem .3rem .2rem;outline-offs
 .meal-gorunum .ayet-ust{min-height:0}
 .meal-gorunum .ayet-dinle{width:30px;height:30px;font-size:.8rem}
 .mk.simdi{text-decoration:underline;text-decoration-color:#D7261E;text-decoration-thickness:max(3px,.12em);text-underline-offset:.32em;text-decoration-skip-ink:none}
+.tc{display:flex;flex-direction:column;border:1px solid #EFE7D3;border-radius:14px;overflow:hidden;margin-top:12px;background:#FFFDF8}
+.tc img{width:100%;height:190px;object-fit:cover;display:block;background:#EEE7D4}
+.tc-bos{height:90px;display:grid;place-items:center;background:#F6F0E0}
+.tc-ic{padding:.7rem .8rem .8rem}.tc-ic b{font-size:1.05rem;color:var(--lac)}.tc-ic small{display:block;color:#8A6A2F;font-size:.8rem}
+.tc-ic p{margin:.4rem 0 .5rem;font-size:.92rem;line-height:1.5;color:#2b2b2b}

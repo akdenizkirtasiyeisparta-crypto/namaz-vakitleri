@@ -37,11 +37,13 @@ const y = this.konum || DURUM.yer, gps = !!(this.konum || DURUM.yer.gps);
 return sayfaBasligi("Yakındaki camiler", gps ? "Bulunduğunuz yere göre" : `${DURUM.yer.ad} merkezine göre`, true)
 + `<section class="kart"><div class="cipsec">${[[1000, "1 km"], [2000, "2 km"], [5000, "5 km"]].map(([r, a]) =>
 `<button class="secim${this.yaricap === r ? " on" : ""}" data-yaricap="${r}">${a}</button>`).join("")}
-<button class="secim" id="cmKonum">📍 Konumumu kullan</button></div>
+<button class="secim" id="cmKonum">📍 Konumumu kullan</button>
+<button class="secim" id="cmTarihi">🏛 Tarihi camiler</button></div>
 ${gps ? "" : `<div class="kucukyazi" style="margin-top:8px">Şu an il merkezine göre arıyor. Doğru sonuç için “Konumumu kullan”a dokunun.</div>`}
 <div class="harita-kutu" id="cmHarita" aria-label="Cami haritası"></div></section>
 <section class="kart"><div class="kb" id="cmBaslik">Aranıyor…</div><ul class="cami-liste" id="cmListe"></ul>
-<div class="kucukyazi" style="margin-top:8px">Cami bilgileri OpenStreetMap gönüllülerince girilir; eksik ya da isimsiz olanlar olabilir. Yol tarifi Google Haritalar'da açılır.</div></section>`;
+<div class="kucukyazi" style="margin-top:8px">Cami bilgileri OpenStreetMap gönüllülerince girilir; eksik ya da isimsiz olanlar olabilir. Yol tarifi Google Haritalar'da açılır.</div></section>`
++ tarihiCamilerKart();
 },
 async yukle() {
 const y = this.konum || DURUM.yer, b = $("cmBaslik"), u = $("cmListe");
@@ -68,6 +70,8 @@ this.h = h;
 },
 sonra() {
 this.yukle();
+tarihiCamilerDoldur();
+$("cmTarihi").onclick = () => { const t = $("tarihiCamiler"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); };
 $("cmKonum").onclick = () => {
 if (!navigator.geolocation) return bildir("Bu cihaz konum vermiyor.");
 $("cmKonum").disabled = true; bildir("Konum alınıyor…");
