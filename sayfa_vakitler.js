@@ -22,8 +22,8 @@ this.durum = anahtar(simdi) + "|" + vd.akt;
 const h = hicri(simdi);
 let x = `<header class="ust">
 <div class="r"><button class="yer" data-konum aria-label="Konumu değiştir">${ikon("konum", "#fff", 20)} <span>${esc(DURUM.yer.ad)}</span> ▾</button>
-<div class="tarih">${uzunTarih(simdi)}</div><button class="pay-ust" data-paylas aria-label="Vakitleri paylaş">${renkliIkon("paylas", "#E8C46A", "transparent", 20)}</button></div>
-<div class="tarih">${esc(h.metin)} • ${rumi(simdi)}</div>
+<button class="pay-ust" data-paylas aria-label="Vakitleri paylaş">${renkliIkon("paylas", "#E8C46A", "transparent", 20)}</button></div>
+<div class="tarih">${uzunTarih(simdi)} • ${esc(h.metin)} • ${rumi(simdi)}</div>
 <div class="sayac"><span class="buyuk-logo" id="ustLogo" role="img" aria-label="Vakit halkası: ${AD[vd.akt]} vakti">${logoSvg(vd.akt, logoDurumu(simdi).oran, 100, true, false, true)}</span>
 <div class="sayac-metin"><div class="bas">Sıradaki vakit: <b id="siradaki"></b></div>
 <div class="sn tab" id="sn">--:--:--</div><div class="yazi" id="kalanYazi"></div></div></div>
@@ -39,7 +39,8 @@ const son = typeof KAYAR !== "undefined" && KAYAR.son;
 x += `<button class="kuran-serit" data-git="kuran"><span class="ks-ik" aria-hidden="true">${ikon("kuran", "#E8C46A", 26)}</span>
 <span class="ks-yazi"><b>Kur'an-ı Kerim</b><small>${son && son.sayfa ? `Kaldığın yer: ${esc(sureAdi(son.s))} ${son.a}. ayet` : "Oku • Dinle • Meal • Kitap sayfası"}</small></span>
 <span class="ks-ok" aria-hidden="true">›</span></button>`;
-x += ramazanKarti(simdi);
+const rb = typeof ramazanBilgi === "function" ? ramazanBilgi(simdi) : null;
+if (rb && rb.durum === "icinde") x += ramazanKarti(simdi);
 x += GUNUN_AYETI.kart(simdi);
 x += BILDIRIM.oneriKarti() || PWA.oneriKarti();
 const ker = kerahatAraliklari(simdi, s).find(([a, c]) => simdi >= a && simdi < c);
@@ -70,18 +71,19 @@ x += kart("Bu hafta", `<table class="vtablo tab">${t}</table><div style="text-al
 return x;
 },
 yaklasanSatiri(simdi) {
-const oz = enYakinOzelGun(simdi); if (!oz) return "";
-const gun = gunFark(oz.tarih, gunBasi(simdi)), ayni = yaklasanlar(oz.tarih, 0).filter(o => o.ad !== oz.ad).map(o => o.ad);
-return `<button class="yg4" data-git="dini"><span class="yap" aria-hidden="true"><small>${AYLAR[oz.tarih.getMonth()].slice(0, 3).toLocaleUpperCase("tr")}</small><b>${oz.tarih.getDate()}</b></span>
-<span class="m"><b>${esc(oz.ad)}</b><span>${esc([...ayni, GUNLER[oz.tarih.getDay()], kalanYazi(gun)].join(" • "))}</span></span><span class="g" aria-hidden="true">›</span></button>`;
+const b = gunBasi(simdi), l = [], yaprak = (tarih, ad, alt, git) => `<button class="yg4" data-git="${git}"><span class="yap" aria-hidden="true"><small>${AYLAR[tarih.getMonth()].slice(0, 3).toLocaleUpperCase("tr")}</small><b>${tarih.getDate()}</b></span>
+<span class="m"><b>${esc(ad)}</b><span>${esc(alt)}</span></span></button>`;
+const oz = enYakinOzelGun(simdi), rb = typeof ramazanBilgi === "function" ? ramazanBilgi(simdi) : null;
+if (oz && !(rb && rb.durum === "once" && /^Ramazan Başlangıcı/.test(oz.ad))) l.push(yaprak(oz.tarih, oz.ad, kalanYazi(gunFark(oz.tarih, b)), "dini"));
+if (rb && rb.durum === "once") l.push(yaprak(rb.bas, "Ramazan", rb.kalan === 1 ? "Yarın ilk oruç" : `${rb.kalan} gün sonra`, "ramazan"));
+return l.length ? `<div class="yg-sira${l.length > 1 ? " iki" : ""}">${l.join("")}</div>` : "";
 },
 ceteleSatiri(simdi, vd) {
 if (typeof SAYFA.cetele === "undefined") return "";
 const c = SAYFA.cetele; if (!c.v) c.yukle();
 const l = c.durum(simdi), [say, n] = c.sayi(simdi), seri = c.seri();
-return `<div class="cz2"><div class="halka" style="--o:${(say / n * 360).toFixed(1)}deg" role="img" aria-label="Bugün ${say}/${n} kılındı"><i>${say}/${n}</i></div>
-<div class="d" style="--n:${n}">${CETELE_AD.slice(0, n).map((ad, i) => `<button data-chiz="${i}" aria-pressed="${!!l[i]}" aria-label="${ad} namazını ${l[i] ? "kılınmadı yap" : "kıldım olarak işaretle"}"><span class="${l[i] ? "k" : ""}">${l[i] ? "✓" : ""}</span>${ad}</button>`).join("")}</div></div>
-<div class="ch-alt"><span>${seri ? `🔥 ${seri} gün seri` : "Kıldığın namaza dokun"}</span><button class="ch-bag" data-git="cetele">Çetele ›</button></div>`;
+return `<div class="cz2"><button class="halka" data-git="cetele" style="--o:${(say / n * 360).toFixed(1)}deg" aria-label="Bugün ${say}/${n} kılındı${seri ? `, ${seri} gün seri` : ""}. Çeteleyi aç"><i>${say}/${n}</i>${seri ? `<em>🔥${seri}</em>` : ""}</button>
+<div class="d" style="--n:${n}">${CETELE_AD.slice(0, n).map((ad, i) => `<button data-chiz="${i}" aria-pressed="${!!l[i]}" aria-label="${ad} namazını ${l[i] ? "kılınmadı yap" : "kıldım olarak işaretle"}"><span class="${l[i] ? "k" : ""}">${l[i] ? "✓" : ""}</span>${ad}</button>`).join("")}</div></div>`;
 },
 sonra() {
 this.saniye();

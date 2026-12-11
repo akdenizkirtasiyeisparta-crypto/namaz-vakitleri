@@ -366,3 +366,22 @@ body.okuyucu-acik .kitap{margin:2px auto;padding:.25rem .3rem .2rem;outline-offs
 header.ust .ch-alt{margin-top:2px}
 header.ust .kaynak{margin-top:.3rem}
 header.ust svg.cami{height:22px;margin-top:.15rem}
+header.ust{padding-top:calc(.4rem + env(safe-area-inset-top))}
+header.ust>.r{align-items:center}
+header.ust>.tarih{font-size:.74rem}
+header.ust .sayac{margin-top:.3rem}
+header.ust .buyuk-logo{width:60px}
+header.ust .sayac .sn{font-size:clamp(2rem,9.5vw,2.4rem)}
+header.ust .sayac .yazi,header.ust .kaynak{display:none}
+header.ust .cipler{margin-top:.45rem}
+header.ust .cz2{margin-top:6px;padding:5px 8px}
+header.ust .cz2 .halka{width:40px;height:40px;border:0;padding:0;cursor:pointer;position:relative;font:inherit;font-weight:800;color:#fff}
+header.ust .cz2 .halka i{width:31px;height:31px;font-size:.78rem}
+header.ust .cz2 .halka em{position:absolute;right:-8px;bottom:-6px;font-style:normal;font-size:.6rem;background:#152447;border-radius:8px;padding:0 3px;line-height:1.4}
+header.ust .cz2 .d span{width:23px;height:23px}
+header.ust .cz2 .d button{min-height:34px}
+.yg-sira{display:grid;gap:6px;margin-top:6px}.yg-sira.iki{grid-template-columns:1fr 1fr}
+.yg-sira .yg4{margin-top:0;padding:5px 8px;gap:8px}
+.yg-sira .yg4 .yap{width:36px}.yg-sira .yg4 .yap b{padding:2px 0 3px;font-size:1rem}
+.yg-sira .yg4 .m b{font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kisa .kb2{padding:5px 8px;font-size:.84rem}.kisa .kb2 .ikr{width:30px;height:30px}.kisa .kb2 small{font-size:.62rem}
