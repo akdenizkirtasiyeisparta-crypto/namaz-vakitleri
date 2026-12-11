@@ -169,9 +169,9 @@ $("kcHiz").textContent = String(KAYAR.hiz).replace(".", ",") + "×";
 }
 document.querySelectorAll(".okunan").forEach(e => e.classList.remove("okunan"));
 if (x) {
-const e = document.querySelector(`[data-ayet="${x.no}"]`);
+const hepsi = document.querySelectorAll(`[data-ayet="${x.no}"]`), e = hepsi[0];
 if (e) {
-e.classList.add("okunan");
+hepsi.forEach(k => k.classList.add("okunan"));
 const r = e.getBoundingClientRect(), alt = window.innerHeight - 150;
 if (r.top < 70 || r.bottom > alt) e.scrollIntoView({ block: "center", behavior: "smooth" });
 }

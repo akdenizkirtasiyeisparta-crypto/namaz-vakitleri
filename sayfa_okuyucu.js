@@ -6,6 +6,7 @@ hedef: null,
 veri: null,
 istek: 0,
 oto: false,
+kaydir: false,
 ac(sayfa, hedef) {
 this.sayfa = Math.min(604, Math.max(1, Math.round(Number(sayfa) || 1)));
 this.hedef = hedef; this.oto = !!(KCALAR.simdiki && KCALAR.sayfa === this.sayfa);
@@ -13,7 +14,7 @@ if (YONLENDIR.aktif === "okuyucu") YONLENDIR.yenile(); else YONLENDIR.git("okuyu
 },
 ciz() {
 const [s, a] = KURAN_SAYFA[this.sayfa - 1];
-const gorunumler = [["mushaf", "Mushaf"], ["ayet", "Meal'li"]];
+const gorunumler = [["mushaf", "Kitap"], ["ayet", "Meal'li"]], kitap = KAYAR.gorunum === "mushaf";
 return `<div class="ust kucuk"><div class="r">
 <button class="geri" data-git="kuran" aria-label="Kur'an sayfasına dön">${ikon("geri", "#fff")}</button>
 <div style="flex:1;min-width:0"><h1 id="okBaslik">${esc(sureAdi(s))}</h1><div class="altyazi">Sayfa ${this.sayfa} • ${cuzBul(s, a)}. cüz</div></div>
@@ -21,10 +22,10 @@ return `<div class="ust kucuk"><div class="r">
 </div>${CAMI_SILUET}</div>
 <section class="kart kuran-arac">
 <div class="cipsec" role="group" aria-label="Görünüm">${gorunumler.map(([k, ad]) => `<button class="secim${KAYAR.gorunum === k ? " on" : ""}" data-gorunum="${k}">${ad}</button>`).join("")}</div>
-<div class="r" style="gap:6px"><button class="secim" id="okKucult" aria-label="Yazıyı küçült">A−</button><button class="secim" id="okBuyut" aria-label="Yazıyı büyüt">A+</button></div>
+${kitap ? '<span class="kucukyazi" style="align-self:center">Sayfayı kaydırarak çevirin</span>' : '<div class="r" style="gap:6px"><button class="secim" id="okKucult" aria-label="Yazıyı küçült">A−</button><button class="secim" id="okBuyut" aria-label="Yazıyı büyüt">A+</button></div>'}
 <button class="dug genis" id="okDinle">▶ Bu sayfayı dinle</button>
 </section>
-<section class="mushaf${KAYAR.gorunum === "ayet" ? " meal-gorunum" : ""}" id="mushaf" style="--kboy:${KAYAR.boy}px" aria-live="off">
+<section class="mushaf${kitap ? " kitap-kap" : " meal-gorunum"}" id="mushaf" style="--kboy:${KAYAR.boy}px" aria-live="off">
 <div class="kucukyazi" style="text-align:center;padding:2rem 0">Sayfa yükleniyor…</div>
 </section>
 <div class="sayfa-gec">
@@ -35,6 +36,22 @@ return `<div class="ust kucuk"><div class="r">
 },
 async yukle() {
 const n = this.sayfa, id = ++this.istek, ayet = KAYAR.gorunum === "ayet";
+if (!ayet) {
+try {
+const [kv] = await Promise.all([kitapSayfaGetir(n), kitapFont(n)]);
+if (id !== this.istek || YONLENDIR.aktif !== "okuyucu") return;
+this.veri = kv;
+this.baslikAyarla(kv);
+$("mushaf").innerHTML = kitapCiz(n, kv);
+kitapSigdir(); kitapIzle();
+this.hedefeGit();
+KCALAR.guncelle();
+kitapOnYukle(n + 1);
+return;
+} catch (e) {
+if (id !== this.istek || YONLENDIR.aktif !== "okuyucu") return;
+}
+}
 try {
 const [ar, meal, okunus] = await Promise.all([
 kuranSayfaGetir(n, "quran-uthmani"),
@@ -87,7 +104,11 @@ ${m ? `<p class="meal">${esc(m)}</p>` : ""}
 }).join("");
 },
 hedefeGit() {
-const h = this.hedef; this.hedef = null;
+const h = this.hedef, kaydir = this.kaydir; this.hedef = null; this.kaydir = false;
+if ($("kitapSatirlar")) {
+if (h || kaydir) { const m = $("mushaf"); if (m) window.scrollTo({ top: m.getBoundingClientRect().top + window.scrollY - 8 }); }
+return;
+}
 if (!h || !this.veri) return;
 const ay = typeof h === "number" ? this.veri.find(x => x.no === h) : this.veri.find(x => x.s === h.s && x.a === h.a);
 if (!ay) return;
@@ -107,7 +128,7 @@ const b = $("okBaslik"); if (b && s) b.textContent = sureAdi(s);
 },
 takip() {
 if (this.oto && KCALAR.simdiki && KCALAR.sayfa !== this.sayfa) {
-this.sayfa = KCALAR.sayfa; YONLENDIR.yenile();
+this.sayfa = KCALAR.sayfa; this.kaydir = true; YONLENDIR.yenile();
 }
 },
 async ayetPencere(i) {
@@ -171,25 +192,30 @@ const m = $("mushaf"); if (m) m.style.setProperty("--kboy", KAYAR.boy + "px");
 gorunumAyarla(g) {
 if (KAYAR.gorunum === g) return;
 KAYAR.gorunum = g; kayarSakla();
-document.querySelectorAll("[data-gorunum]").forEach(x => x.classList.toggle("on", x.dataset.gorunum === g));
-const m = $("mushaf"); if (m) { m.classList.toggle("meal-gorunum", g === "ayet"); this.yukle(); }
+this.kaydir = true; YONLENDIR.yenile();
 },
 sonra() {
 kuranFontYukle();
-const git = d => { this.sayfa = Math.min(604, Math.max(1, this.sayfa + d)); this.oto = false; YONLENDIR.yenile(); };
+const git = d => { const y = Math.min(604, Math.max(1, this.sayfa + d)); if (y === this.sayfa) return; this.sayfa = y; this.oto = false; this.kaydir = true; YONLENDIR.yenile(); };
 $("okOnceki").onclick = () => git(-1);
 $("okSonraki").onclick = () => git(1);
 $("okAyar").onclick = () => this.ayarPencere();
-$("okKucult").onclick = () => this.boyAyarla(-2);
-$("okBuyut").onclick = () => this.boyAyarla(2);
+if ($("okKucult")) { $("okKucult").onclick = () => this.boyAyarla(-2); $("okBuyut").onclick = () => this.boyAyarla(2); }
 $("okDinle").onclick = () => { this.oto = true; KCALAR.baslat(this.sayfa, null); };
 document.querySelectorAll("[data-gorunum]").forEach(b => { b.onclick = () => this.gorunumAyarla(b.dataset.gorunum); });
 const m = $("mushaf");
 m.onclick = e => {
 const d = e.target.closest("[data-dinle]");
 if (d) { this.oto = true; KCALAR.baslat(this.sayfa, Number(d.dataset.dinle)); return; }
-const a = e.target.closest(".ayet,.ayetblok");
+const a = e.target.closest(".ayet,.ayetblok,.kk");
 if (a) this.ayetPencere(Number(a.dataset.i));
+};
+let bx = null, by = null;
+m.ontouchstart = e => { if (e.touches.length === 1) { bx = e.touches[0].clientX; by = e.touches[0].clientY; } };
+m.ontouchend = e => {
+if (bx == null) return;
+const dx = e.changedTouches[0].clientX - bx, dy = e.changedTouches[0].clientY - by; bx = null;
+if (Math.abs(dx) > 60 && Math.abs(dy) < 50) git(dx > 0 ? 1 : -1);
 };
 m.onkeydown = e => { const a = e.target.closest(".ayet"); if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); this.ayetPencere(Number(a.dataset.i)); } };
 if (!this.hedef && KCALAR.simdiki && KCALAR.sayfa === this.sayfa) this.hedef = KCALAR.simdiki.no;
