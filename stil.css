@@ -403,3 +403,8 @@ header.ust .cz2 .d button{min-height:34px}
 .zk-fiyat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.zk-fiyat label{font-size:.72rem;color:#555;font-weight:600}
 .zk-fiyat input{width:100%;font:inherit;font-size:.9rem;padding:7px 6px;border:1px solid #d8cfbb;border-radius:10px;margin-top:3px;text-align:right}
 .zk-bilgi{margin:0;padding-left:1.1rem;font-size:.84rem;line-height:1.45}.zk-bilgi li{margin-bottom:6px}
+.fetva-ust{position:relative;text-decoration:none}
+.fetva-ust .ikr{display:block}
+.fetva-ust b{position:absolute;right:-5px;bottom:-5px;background:#E8C46A;color:#152447;font-size:.55rem;font-weight:900;border-radius:6px;padding:0 3px;line-height:1.35}
+.zk-fetva{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;text-decoration:none;text-align:center}
+.ust-sag{display:flex;align-items:center;gap:6px;margin-left:auto}.ust-sag .pay-ust{margin-left:0}

@@ -80,7 +80,8 @@ x += kart("Bilmeniz gerekenler", `<ul class="zk-bilgi">
 <li>Zekât, temel ihtiyaçlar ve borçlar dışında <b>nisap miktarı (80,18 gr altın değerinde)</b> mala sahip olan ve bu mal üzerinden bir kamerî yıl geçen Müslümana farzdır. Miktarı malın <b>kırkta biridir</b>.</li>
 <li>Zekât ve fitre; anne-baba, dede-nine, çocuk ve torunlara, eşe ve nisap miktarı mala sahip olana <b>verilmez</b>.</li>
 <li>Kardeş, amca, dayı, hala, teyze ve yeğenlerden ihtiyaç sahibi olanlara verilebilir.</li>
-<li>Bu sayfa bilgi amaçlıdır. Özel durumunuz için müftülüğe ya da <b>Alo Fetva 190</b> hattına danışabilirsiniz.</li></ul>`);
+<li>Bu sayfa bilgi amaçlıdır. Özel durumunuz için müftülüğe ya da <b>Alo Fetva 190</b> hattına danışabilirsiniz.</li></ul>
+<a class="dug genis zk-fetva" href="tel:190">${ikonResim("fetva", 26)} Alo Fetva 190'ı ara</a>`);
 return x;
 },
 hesapla(fiyatlarDegisti) {

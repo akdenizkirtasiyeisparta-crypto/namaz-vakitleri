@@ -22,7 +22,7 @@ this.durum = anahtar(simdi) + "|" + vd.akt;
 const h = hicri(simdi);
 let x = `<header class="ust">
 <div class="r"><button class="yer" data-konum aria-label="Konumu değiştir">${ikon("konum", "#fff", 20)} <span>${esc(DURUM.yer.ad)}</span> ▾</button>
-<button class="pay-ust" data-paylas aria-label="Vakitleri paylaş">${renkliIkon("paylas", "#E8C46A", "transparent", 20)}</button></div>
+<span class="ust-sag"><a class="pay-ust fetva-ust" href="tel:190" aria-label="Alo Fetva 190: dini sorular için ara">${ikonResim("fetva", 24)}<b>190</b></a><button class="pay-ust" data-paylas aria-label="Vakitleri paylaş">${renkliIkon("paylas", "#E8C46A", "transparent", 20)}</button></span></div>
 <div class="tarih">${uzunTarih(simdi)} • ${esc(h.metin)} • ${rumi(simdi)}</div>
 <div class="sayac"><span class="buyuk-logo" id="ustLogo" role="img" aria-label="Vakit halkası: ${AD[vd.akt]} vakti">${logoSvg(vd.akt, logoDurumu(simdi).oran, 100, true, false, true)}</span>
 <div class="sayac-metin"><div class="bas">Sıradaki vakit: <b id="siradaki"></b></div>
